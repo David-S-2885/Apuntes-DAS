@@ -4,6 +4,7 @@
 
 \begin{tcolorbox}[
   enhanced,
+  breakable,
   colback=primary!5!bglight,
   colframe=primary,
   arc=3mm,
@@ -11,17 +12,17 @@
   title={\bfseries\color{white} Objetivos de Aprendizaje del Tema 3},
   coltitle=white
 ]
-Al finalizar este capítulo, el estudiante e ingeniero de software será capaz de:
+Al finalizar este capítulo, el estudiante y futuro ingeniero de software será capaz de:
 \begin{itemize}[leftmargin=1.5em]
-  \item Comprender el cambio de paradigma formulado por Jan Bosch (2004): la \textbf{Arquitectura Software como un conjunto de decisiones de diseño} (\emph{Architectural Design Decisions - ADD}) más que como una mera composición de componentes y conectores.
-  \item Identificar y mitigar el fenómeno de la \textbf{evaporación del conocimiento tácito} (\emph{knowledge vaporization}) en las organizaciones de ingeniería.
-  \item Aplicar el estándar internacional \textbf{ISO/IEC/IEEE 42010:2022}, reconociendo a las decisiones de diseño y a su justificación (\emph{rationale}) como elementos de primera clase.
-  \item Analizar e implementar la \textbf{Vista de la Decisión} (\emph{Decision View}) como una dimensión arquitectónica transversal a los requisitos y a las vistas del modelo 4+1 de Kruchten.
-  \item Dominar los procesos del ciclo de vida de la \textbf{Gestión del Conocimiento Arquitectónico} (\emph{Architecture Knowledge Management - AKM}): Creación, Compartición, Evaluación y Aprendizaje.
-  \item Establecer redes formales de \textbf{trazabilidad externa} (\emph{forward} y \emph{backward traceability}) entre requisitos, decisiones y elementos de diseño, así como de \textbf{trazabilidad interna} entre decisiones mediante ontologías.
-  \item Conocer la evolución histórica de las tres generaciones de herramientas de AKM (desde \emph{PAKME}, \emph{Archium} y \emph{ADDSS} hasta \emph{SAW}, \emph{ADvISE} y \emph{ADMentor}).
-  \item Redactar registros de decisión arquitectónica profesionales mediante el formato estándar \textbf{MADR} (\emph{Markdown Architectural Decision Records}), evitando errores habituales de superficialidad y descontextualización.
-  \item Aplicar el marco de pensamiento crítico y reflexivo \textbf{Mind 1 / Mind 2} para desafiar y validar decisiones arquitectónicas antes de consolidarlas en código.
+  \item Comprender el cambio de paradigma formulado por Jan Bosch (2004): la \textbf{Arquitectura Software como un conjunto de decisiones de diseño} (\emph{Architectural Design Decisions} -- ADD) más que como una mera colección de componentes y conectores.
+  \item Distinguir con precisión la jerarquía conceptual entre \textbf{Conocimiento Arquitectónico (AK)}, \textbf{Decisiones de Diseño (ADD)}, \textbf{Registros de Decisión (ADR)} y el formato \textbf{MADR}.
+  \item Identificar y mitigar la \textbf{evaporación del conocimiento tácito} (\emph{knowledge vaporization}), comprendiendo su relación con el \emph{Bus Factor}, la erosión arquitectónica, la deriva y la deuda técnica.
+  \item Aplicar el estándar internacional \textbf{ISO\slash IEC\slash IEEE 42010:2022}, reconociendo las decisiones de diseño y su justificación (\emph{rationale}) como elementos de primera clase documentados junto con las vistas arquitectónicas.
+  \item Comparar los tres enfoques de caracterización de decisiones (plantillas Markdown, ontologías y anotaciones en código) y dominar modelos clásicos como la plantilla completa de 14 atributos de \textbf{Tyree y Akerman (2005)} y \textbf{PAKME (2006)}.
+  \item Integrar la \textbf{Vista de la Decisión} (\emph{Decision View}) en el modelo 4+1 de Kruchten, así como los cuatro macroprocesos (y doce subprocesos) de \textbf{AKM} y el mantenimiento del \textbf{Histórico de Decisiones} (\emph{Decision History}).
+  \item Construir redes de \textbf{trazabilidad externa} (\emph{forward} y \emph{backward}) e \textbf{interna} utilizando la ontología de Kruchten (2004) y criterios prudentes de granularidad.
+  \item Conocer la evolución histórica de las tres generaciones de herramientas de AKM (desde \emph{RAT}, \emph{Archium}, \emph{PAKME}, \emph{AREL} y \emph{ADDSS} hasta \emph{SAW}, \emph{ADvISE}/\emph{VbMF}/\emph{CoCoADvISE} y \emph{ADMentor}) y entender el paso al estándar ligero en Git.
+  \item Redactar registros \textbf{MADR} profesionales en un flujo \emph{Docs-as-Code}, diagnosticando errores habituales de contextualización y aplicando el modelo de pensamiento crítico \textbf{Mind 1 / Mind 2} de Tang y van Vliet para neutralizar sesgos cognitivos y barreras organizativas.
 \end{itemize}
 \end{tcolorbox}
 
@@ -35,80 +36,134 @@ Al finalizar este capítulo, el estudiante e ingeniero de software será capaz d
 
 \subsection{El Cambio de Paradigma: Jan Bosch (2004)}
 
-Tradicionalmente, la arquitectura software se describía casi en exclusiva mediante diagramas de cajas y flechas que representaban componentes computacionales y conectores de comunicación. Sin embargo, en 2004, el investigador Jan Bosch formuló una crítica fundamental que transformó la disciplina:
+Durante décadas, la arquitectura de un sistema software se documentaba casi exclusivamente mediante diagramas de cajas y flechas: componentes computacionales, bases de datos y conectores de comunicación. Aunque estos diagramas muestran \emph{qué} se ha construido, guardan silencio absoluto sobre una pregunta mucho más valiosa cuando el sistema debe evolucionar: \textbf{¿por qué se construyó así y no de otra manera?}
+
+\begin{intuicion}{La reforma de una casa sin las notas del arquitecto anterior}
+Imagina que compras una casa construida hace quince años y decides tirar un tabique para ampliar el salón. Tienes el plano de la vivienda, donde ves exactamente dónde está el muro, pero no tienes ni una sola nota del arquitecto original. ¿Es un simple tabique decorativo o es un muro de carga que sostiene la segunda planta? ¿Por qué hay una tubería que rodea la cocina en lugar de ir en línea recta? Si lo derribas sin conocer el \emph{porqué} de su existencia, puedes comprometer toda la estructura.\par
+En el desarrollo de software ocurre exactamente lo mismo: el código fuente y los diagramas son el «plano» final del edificio, pero las \textbf{decisiones de diseño} son el cuaderno de obra que explica por qué cada pieza está ahí y qué alternativas se descartaron.
+\end{intuicion}
+
+En 2004, el investigador Jan Bosch formuló el cambio de paradigma que dio origen a la disciplina moderna de la Gestión del Conocimiento Arquitectónico:
 
 \begin{principio}{La Arquitectura Software como Conjunto de Decisiones (Jan Bosch, 2004)}
-\emph{<<Una Arquitectura Software debe ser considerada primariamente como el resultado acumulado de un conjunto de Decisiones de Diseño Arquitectónico (ADD -- Architectural Design Decisions), más que como un mero conjunto de componentes y conectores>>}.
+\emph{«Una Arquitectura Software debe ser considerada primariamente como el resultado de un conjunto de Decisiones de Diseño Arquitectónico (ADD -- Architectural Design Decisions), más que como un mero conjunto de componentes y conectores»}.
 \end{principio}
 
-Cuando únicamente se conservan los diagramas estructurales y el código resultante, se produce la denominada \textbf{evaporación del conocimiento arquitectónico} (\emph{Architectural Knowledge Vaporization}):
+Desde esta perspectiva, los componentes y conectores no son la causa de la arquitectura, sino la \textbf{consecuencia visible} de un conjunto de decisiones técnicas y de negocio tomadas a lo largo del tiempo. Capturar explícitamente las ADD permite:
 \begin{itemize}[leftmargin=1.5em]
-  \item Se desconoce el \textbf{porqué} (\emph{rationale}) de la estructura adoptada.
-  \item Se olvidan las \textbf{alternativas descartadas} y los motivos específicos por los que fueron rechazadas.
-  \item Se ignora qué requisitos no funcionales críticos justificaron la complejidad introducida.
+  \item Conocer los \textbf{motivos subyacentes} (\emph{rationale}) que justifican cada decisión tomada.
+  \item Comprender las \textbf{alternativas evaluadas} durante el proceso de diseño y por qué fueron descartadas.
+  \item Seguir con rigor la \textbf{evolución} de una arquitectura software a medida que cambian los requisitos y el contexto tecnológico.
 \end{itemize}
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-  reqBox/.style={rectangle, draw=accent, fill=accent!20, thick, rounded corners=2mm, minimum width=3cm, minimum height=1.2cm, align=center},
-  decBox/.style={ellipse, draw=secondary, fill=secondary!20, thick, minimum width=3.5cm, minimum height=1.4cm, align=center},
-  archBox/.style={rectangle, draw=primary, fill=primary!20, thick, rounded corners=2mm, minimum width=3cm, minimum height=1.2cm, align=center},
-  knowNode/.style={cylinder, draw=alertgreen, fill=alertgreen!20, shape border rotate=90, thick, minimum width=3.2cm, minimum height=1.6cm, align=center},
-  arrow/.style={-{Stealth[scale=1.2]}, line width=1.5pt}
-]
-  \node[reqBox] (req) at (-4.5, 2) {\textbf{Requisitos Software}\\ \footnotesize (RF y Atributos RNF)};
-  \node[decBox] (dec) at (0, 2) {\textbf{Decisiones de Diseño}\\ \textbf{(ADD)}\\ \scriptsize Núcleo articulador};
-  \node[archBox] (arch) at (4.5, 2) {\textbf{Arquitectura Software}\\ \footnotesize (Componentes, interfaces)};
+\subsection{Jerarquía Conceptual: AK, ADD, ADR y MADR}
 
-  \node[knowNode] (know) at (0, -1) {\textbf{Conocimiento Reutilizable}\\ \footnotesize (Estilos, Patrones GoF,\\ Heurísticas, Lecciones)};
+Quienes se acercan por primera vez a esta materia suelen confundir cuatro siglas muy relacionadas que aparecen constantemente en la bibliografía y en la industria. Conviene establecer su jerarquía exacta desde el principio:
 
-  \draw[{Stealth[scale=1.2]}-{Stealth[scale=1.2]}, line width=1.5pt, color=secondary] (req) -- (dec);
-  \draw[{Stealth[scale=1.2]}-{Stealth[scale=1.2]}, line width=1.5pt, color=secondary] (dec) -- (arch);
-  \draw[{Stealth[scale=1.2]}-{Stealth[scale=1.2]}, line width=1.5pt, color=alertgreen] (know) -- (dec);
-\end{tikzpicture}
-\caption{Las Decisiones de Diseño como puente integrador entre los requisitos y la arquitectura.}
-\label{fig:puente-decisiones}
-\end{figure}
+\begin{gather*}
+  \text{AK (Conocimiento Arquitectónico)} \supset \text{ADD (Decisión conceptual)} \\
+  \longrightarrow \text{ADR (Registro de decisión)} \longrightarrow \text{MADR (Plantilla Markdown)}
+\end{gather*}
 
-\subsection{Conocimiento Tácito frente a Conocimiento Explícito}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{AK (\emph{Architectural Knowledge} -- Conocimiento Arquitectónico):} Es el conjunto global de todo lo que una organización sabe sobre su arquitectura. Incluye el diseño resultante (diagramas, código, vistas), los requisitos, los patrones y estilos reutilizables, las restricciones del dominio y, en su núcleo, las decisiones de diseño y su razonamiento.
+  \item \textbf{ADD (\emph{Architectural Design Decision} -- Decisión de Diseño Arquitectónico):} Es la \emph{elección conceptual} en sí misma que resuelve un problema arquitectónico (por ejemplo, decidir utilizar mensajería asíncrona para desacoplar pagos de pedidos). Existe aunque nadie la haya escrito todavía.
+  \item \textbf{ADR (\emph{Architecture Decision Record} -- Registro de Decisión Arquitectónica):} Es el \emph{artefacto documental} concreto donde se materializa por escrito una ADD junto con su contexto, alternativas y consecuencias, para que no se pierda.
+  \item \textbf{MADR (\emph{Markdown Architectural Decision Records}):} Es una \emph{plantilla estándar concreta} en formato Markdown (\texttt{.md}) diseñada para redactar ADRs de forma ligera, uniforme y versionable en repositorios Git junto al código fuente.
+\end{itemize}
 
-En la mayoría de las empresas de desarrollo, la mayor parte del conocimiento arquitectónico es \textbf{conocimiento tácito o implícito}: reside únicamente en la cabeza de los arquitectos senior que lideraron la creación del sistema.
+\subsection{Evaporación del Conocimiento, Conocimiento Tácito y Beneficios de las ADD}
+
+En muchas organizaciones de ingeniería, el conocimiento arquitectónico permanece como \textbf{conocimiento tácito o implícito}: vive exclusivamente en la memoria de los arquitectos y desarrolladores veteranos que diseñaron el sistema. Cuando esas personas cambian de proyecto o abandonan la empresa, se desencadena la \textbf{evaporación del conocimiento arquitectónico} (\emph{Architectural Knowledge Vaporization}).
+
+Para evaluar su impacto real, conviene dominar cuatro conceptos clave de la ingeniería del software:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\emph{Bus Factor} (Factor Autobús):} Número mínimo de miembros del equipo que tendrían que quedar repentinamente indisponibles (metafóricamente, «atropellados por un autobús») para que el proyecto quede bloqueado por pérdida de conocimiento crítico. Un \emph{Bus Factor = 1} significa que el conocimiento clave reside en una sola persona.
+  \item \textbf{Erosión arquitectónica (\emph{Architectural Erosion}):} Violación involuntaria o consciente de las reglas y principios del diseño original que degrada la estructura interna (por ejemplo, un módulo de presentación que consulta directamente la base de datos saltándose la capa de negocio).
+  \item \textbf{Deriva arquitectónica (\emph{Architectural Drift}):} Introducción gradual de elementos o decisiones no contemplados en la arquitectura prevista que, sin violar abiertamente una regla explícita, aumentan la incoherencia y complejidad global del sistema.
+  \item \textbf{Deuda técnica (\emph{Technical Debt}):} Coste acumulado de retrabajo futuro derivado de optar por soluciones rápidas o subóptimas en el presente (como un préstamo financiero cuyos «intereses» se pagan en cada mantenimiento posterior).
+\end{itemize}
+
+La Tabla~\ref{tab:tacito-explicito} sintetiza el contraste organizativo entre mantener el conocimiento en estado tácito frente a explicitarlo mediante gestión del conocimiento arquitectónico (AKM).
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{l p{5.5cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{5.5cm} X}
 \toprule
-\textbf{Dimensión} & \textbf{Conocimiento Tácito (No documentado)} & \textbf{Conocimiento Explícito (Capturado en AKM)} \\
+\textbf{Dimensión} & \textbf{Conocimiento Tácito (Implícito)} & \textbf{Conocimiento Explícito (Capturado en AKM)} \\
 \midrule
-\textbf{Ubicación} & Mentes individuales de los ingenieros. & Repositorio Git (ADRs), wikis o herramientas AKM. \\
+\textbf{Ubicación} & Mentes individuales de los arquitectos y desarrolladores veteranos. & Repositorio Git (ADRs), wikis estructuradas o herramientas de AKM. \\
 \addlinespace
-\textbf{Riesgo de Rotación} & \textbf{Crítico.} Si el arquitecto abandona la empresa, el conocimiento se pierde (\emph{Bus Factor = 1}). & \textbf{Nulo.} El conocimiento permanece accesible para todo el equipo. \\
+\textbf{Riesgo de rotación} & \textbf{Crítico} (\emph{Bus Factor = 1}). Si el experto se marcha, el conocimiento se evapora. & \textbf{Mitigado.} El razonamiento permanece accesible y transferible para todo el equipo. \\
 \addlinespace
-\textbf{Onboarding} & Lento, dependiente de reuniones orales repetitivas y confusas. & Rápido y autónomo; los nuevos miembros leen el histórico de decisiones. \\
+\textbf{Incorporación (\emph{Onboarding})} & Lenta, dependiente de explicaciones orales fragmentarias y memoria individual. & Autónoma y formativa; los diseñadores menos expertos aprenden del histórico. \\
 \addlinespace
-\textbf{Evolución y Deuda} & Se introducen cambios incompatibles que degradan la arquitectura (\emph{Erosión}). & Cada nuevo cambio se contrasta con las decisiones previas y sus restricciones. \\
+\textbf{Evolución y mantenimiento} & Fomenta la erosión, la deriva arquitectónica y la repetición de errores pasados. & Cada cambio se contrasta con decisiones previas, restricciones y compromisos asumidos. \\
 \bottomrule
 \end{tabularx}
-\caption{Impacto organizativo del conocimiento tácito frente al explícito.}
+\caption{Impacto organizativo del conocimiento arquitectónico tácito frente al explícito.}
 \label{tab:tacito-explicito}
 \end{table}
 
-Hacer explícito este conocimiento permite que las decisiones sean \textbf{reutilizables, transferibles y reproducibles}, cubriendo de forma definitiva el hueco (\emph{gap}) histórico entre los requisitos del cliente y la implementación del software.
+Hacer explícito este conocimiento tácito exige un \textbf{cambio cultural profundo}: \emph{es necesario cambiar los hábitos de diseño actuales para favorecer la captura sistemática} mientras se toman las decisiones, no meses después cuando el razonamiento ya se ha olvidado. Cuando se adopta este hábito, las ADD aportan cinco beneficios fundamentales:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Cubren el hueco (\emph{gap}) entre requisitos y diseño:} conectan formalmente lo que pide el negocio con la estructura técnica resultante.
+  \item \textbf{Evitan que el conocimiento experto se evapore:} convierten la experiencia individual en patrimonio reutilizable y transferible de la empresa.
+  \item \textbf{Sirven para enseñar a diseñadores poco expertos:} muestran ejemplos reales de cómo razonar ante problemas complejos y evaluar compromisos.
+  \item \textbf{Permiten comprender el motivo de decisiones buenas y malas:} no solo documentan aciertos; entender por qué se tomó una decisión que resultó subóptima evita volver a caer en la misma trampa años después.
+  \item \textbf{Son reproducibles:} ante un problema y contexto similares en otro proyecto, el razonamiento puede reaplicarse con fundamento.
+\end{enumerate}
 
-\subsection{El Estándar Internacional ISO/IEC/IEEE 42010:2022}
+Como ilustra la Figura~\ref{fig:puente-decisiones}, las decisiones de diseño actúan como el puente integrador entre los requisitos del sistema y la arquitectura resultante, nutriéndose de (y alimentando a) un repositorio de conocimiento reutilizable formado por estilos, patrones y decisiones previas.
 
-El estándar internacional para la descripción de la arquitectura de sistemas intensivos en software (\textbf{ISO/IEC/IEEE 42010:2022}) consolida esta visión al elevar formalmente las decisiones de diseño a elementos fundamentales:
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  reqBox/.style={rectangle, draw=accent, fill=accent!20, thick, rounded corners=2mm, minimum width=3.1cm, minimum height=1.25cm, align=center},
+  decBox/.style={ellipse, draw=secondary, fill=secondary!20, thick, minimum width=3.6cm, minimum height=1.5cm, align=center},
+  archBox/.style={rectangle, draw=primary, fill=primary!20, thick, rounded corners=2mm, minimum width=3.1cm, minimum height=1.25cm, align=center},
+  knowNode/.style={cylinder, draw=alertgreen, fill=alertgreen!20, shape border rotate=90, aspect=0.22, thick, minimum width=3.9cm, minimum height=1.85cm, align=center},
+  bidir/.style={{Stealth[scale=1.1]}-{Stealth[scale=1.1]}, line width=1.4pt}
+]
+  \node[reqBox] (req) at (-4.7, 2.2) {\textbf{Requisitos Software}\\ \footnotesize (RF y Atributos RNF)};
+  \node[decBox] (dec) at (0, 2.2) {\textbf{Decisiones de Diseño}\\ \textbf{(ADD)}\\ \scriptsize Puente integrador};
+  \node[archBox] (arch) at (4.7, 2.2) {\textbf{Arquitectura Software}\\ \footnotesize (Componentes, conectores)};
 
-\begin{definicion}{Decisiones en el Estándar ISO/IEC/IEEE 42010}
-El estándar estipula que toda descripción arquitectónica debe incorporar formalmente:
+  \node[knowNode] (know) at (0, -1.1) {\textbf{Conocimiento Reutilizable}\\ \footnotesize (Estilos, Patrones,\\ \textbf{Decisiones}, Heurísticas)};
+
+  \draw[bidir, color=secondary] (req) -- (dec);
+  \draw[bidir, color=secondary] (dec) -- (arch);
+  \draw[bidir, color=alertgreen] (know) -- (dec);
+\end{tikzpicture}
+\caption{Las Decisiones de Diseño como puente integrador entre los requisitos, la arquitectura software y el conocimiento reutilizable.}
+\label{fig:puente-decisiones}
+\end{figure}
+
+\subsection{El Estándar Internacional ISO\slash IEC\slash IEEE 42010:2022}
+
+La relevancia de las decisiones de diseño dejó de ser meramente académica cuando fue incorporada a la normativa internacional. El estándar \textbf{ISO\slash IEC\slash IEEE 42010:2022} constituye la práctica recomendada para la descripción de la arquitectura de sistemas intensivos en software y eleva formalmente las decisiones a ciudadanos de primera categoría.
+
+\begin{definicion}{Decisiones en el Estándar ISO\slash IEC\slash IEEE 42010:2022}
+El estándar internacional establece cuatro pilares clave respecto al conocimiento arquitectónico:
 \begin{itemize}[leftmargin=1.5em]
-  \item Las \textbf{Decisiones de Diseño Arquitectónico} que modelan la solución.
-  \item La \textbf{Justificación (\emph{Rationale})} técnica, funcional y de negocio que soporta cada decisión frente a sus alternativas.
-  \item El registro de los \textbf{compromisos (\emph{trade-offs})} asumidos y los riesgos derivados.
+  \item Las \textbf{decisiones de diseño arquitectónico} son reconocidas formalmente como \textbf{elementos de primera clase} dentro de la descripción arquitectónica.
+  \item Las decisiones \textbf{se capturan y documentan junto con las arquitecturas software}, nunca como un anexo inconexo ni olvidado.
+  \item \textbf{Mantiene el modelo de vistas arquitectónicas} (organizando la descripción según las preocupaciones de los distintos interesados o \emph{stakeholders}), integrando el razonamiento sobre ellas.
+  \item Exige registrar la \textbf{justificación (\emph{rationale})}, las alternativas descartadas y los compromisos (\emph{trade-offs}) asumidos que afectan a los atributos de calidad del sistema.
 \end{itemize}
 \end{definicion}
+
+\subsection{Criterio Profesional: ¿Qué Decisiones Merecen Documentarse?}
+
+En un proyecto real se toman cientos de microdecisiones cada semana (desde nombrar una variable hasta elegir una base de datos distribuida). Documentarlas todas paralizaría al equipo; no documentar ninguna garantiza la evaporación del conocimiento. En la industria se aplica el \textbf{umbral de significancia arquitectónica}, popularizado en ingeniería de sistemas mediante la distinción de Jeff Bezos entre puertas de un solo sentido y de doble sentido:
+
+\begin{tradeoff}{Puertas de Un Solo Sentido (\emph{One-Way Doors}) frente a Doble Sentido (\emph{Two-Way Doors})}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Decisiones arquitectónicamente significativas (\emph{One-Way Doors}):} Son difíciles o muy costosas de revertir una vez implementadas, afectan a múltiples equipos o impactan atributos de calidad críticos (rendimiento, seguridad, disponibilidad, coste operativo). Ejemplos: elección de estilo arquitectónico, motor de base de datos, protocolo de comunicación entre servicios, mecanismo de autenticación o proveedor de nube. \textbf{Deben capturarse obligatoriamente en un ADR.}
+  \item \textbf{Decisiones tácticas reversibles (\emph{Two-Way Doors}):} Son locales a un módulo, fáciles de deshacer en una tarde y con bajo impacto sistémico (por ejemplo, elegir una librería interna de formateo de fechas o el nombre de un método privado). \textbf{No requieren un ADR formal}; basta con el código limpio y la revisión del \emph{Pull Request}.
+\end{itemize}
+\end{tradeoff}
 
 % ==============================================================================
 % SECCIÓN 2: CARACTERIZACIÓN Y MODELOS DE CAPTURA
@@ -116,398 +171,853 @@ El estándar estipula que toda descripción arquitectónica debe incorporar form
 \section{Caracterización de Decisiones y Modelos de Captura}
 \label{sec:caracterizacion-decisiones}
 
-Dado que las decisiones de diseño se formulan originalmente en lenguaje natural humano, es imprescindible caracterizarlas mediante esquemas estructurados para evitar ambigüedades.
+Las decisiones de diseño nacen en conversaciones humanas y se formulan originalmente en \textbf{lenguaje natural}, que por naturaleza es ambiguo e incompleto. Por ello, el primer paso para gestionar el conocimiento arquitectónico consiste en \textbf{caracterizar} qué atributos concretos deben registrarse para describir cada decisión sin ambigüedad.
 
-\subsection{Aproximaciones de Captura de Decisiones}
+\subsection{Tres Aproximaciones para la Captura de Decisiones}
 
-Existen tres aproximaciones principales para registrar y caracterizar las ADDs:
+Existen tres aproximaciones fundamentales para capturar y representar las ADD, resumidas y comparadas en la Tabla~\ref{tab:enfoques-captura}:
+
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Plantillas de Texto Estructurado y Ficheros Markdown (ADRs):} Esquemas estandarizados en texto plano versionados junto con el código fuente en Git. Es la aproximación dominante en la industria moderna por su ligereza y nula fricción.
-  \item \textbf{Ontologías Semánticas:} Modelos basados en grafos formales (RDF/OWL) que describen tipos de decisiones, estados, exclusiones y relaciones de compatibilidad procesables por motores de inferencia.
-  \item \textbf{Anotaciones en Código Fuente:} Metadatos incrustados directamente sobre clases o módulos (e.g., \texttt{@ArchDecision("AD-004", rationale="...")}).
+  \item \textbf{Plantillas de texto estructurado y ficheros Markdown (MD):} Definen un conjunto organizado de campos en texto plano que describen el problema, las opciones y la motivación. Para evitar el sobrecoste de rellenar formularios interminables, las aproximaciones modernas combinan un \textbf{conjunto mínimo de atributos obligatorios} con otros \textbf{atributos opcionales configurables por el arquitecto} según la criticidad del problema. La flexibilidad en el número de ítems es esencial para que el equipo no abandone la práctica.
+  \item \textbf{Ontologías semánticas:} En informática, una \textbf{ontología} es un vocabulario formal que define con rigor matemático los conceptos de un dominio (clases), sus propiedades y las reglas que rigen cómo se relacionan entre sí. Mediante estándares de la Web Semántica como \textbf{RDF} (\emph{Resource Description Framework}, grafo de tripletas sujeto--predicado--objeto) y \textbf{OWL} (\emph{Web Ontology Language}, lógica descriptiva), las decisiones se representan como un grafo procesable por máquina. Esto permite que un \emph{motor de inferencia} deduzca automáticamente conflictos (por ejemplo, detectar que una nueva decisión excluye otra ya aprobada).
+  \item \textbf{Anotaciones en el código fuente:} Consiste en incrustar metadatos directamente sobre clases, paquetes o interfaces del programa —por ejemplo, mediante anotaciones en Java como \texttt{@ArchDecision(id="AD-004", rationale="...")}—. Su gran ventaja es la cercanía absoluta entre el razonamiento y el código implementado; su principal inconveniente es la \textbf{dispersión} de la documentación a lo largo de cientos de ficheros y la dificultad para anotar decisiones transversales que no pertenecen a una única clase (como elegir una estrategia de despliegue multi-región).
 \end{enumerate}
 
-\subsection{El Modelo Canónico de Tyree y Akerman (2005)}
-
-Publicado por Jeff Tyree y Art Akerman (arquitectos de Capital One) en \emph{IEEE Software}, definió la primera plantilla exhaustiva de la industria, estructurada en 14 atributos fundamentales:
+\begin{intuicion}{¿Qué es exactamente una ontología?}
+Piensa en la diferencia entre una hoja de texto libre y un árbol genealógico informatizado con reglas lógicas. Si escribes en un documento «Carlos es el padre de Lucía y Lucía es la madre de Mateo», un humano deduce enseguida que Carlos es el abuelo de Mateo, pero un programa de texto normal solo ve caracteres. Si codificas esas relaciones en una \textbf{ontología}, el software entiende las reglas del parentesco y puede inferir automáticamente quién es abuelo de quién o lanzar una alerta si alguien intenta registrar una imposibilidad lógica (como que Mateo sea padre de Carlos). En arquitectura software, una ontología permite al ordenador detectar incompatibilidades entre decisiones de diseño.
+\end{intuicion}
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{l p{4cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.1cm} X}
 \toprule
-\textbf{Atributo} & \textbf{Nombre en Inglés} & \textbf{Descripción Técnica} \\
+\textbf{Aproximación} & \textbf{Ejemplo concreto} & \textbf{Ventajas} & \textbf{Inconvenientes} \\
 \midrule
-\textbf{Identificador} & \texttt{Name / ID} & Nombre breve y unívoco que sintetiza el problema resuelto (e.g., \texttt{AD-012: Cache Distribuida}). \\
+\textbf{Plantillas de texto / Markdown} & Fichero \texttt{0004-cache-redis.md} en formato MADR en Git. & Baja fricción, flexible, legible por humanos, versionado junto al código. & Razonamiento automático limitado (requiere parseo o enlaces manuales). \\
 \addlinespace
-\textbf{Problema de Diseño} & \texttt{Issue} & El reto arquitectónico o necesidad técnica precisa que se debe resolver. \\
+\textbf{Ontologías (RDF/OWL)} & Grafo formal con tipos de decisión y reglas de exclusión (Kruchten). & Permite inferencia automática de conflictos, búsquedas semánticas y consistencia. & Curva de aprendizaje alta y elevado coste de mantenimiento en equipos ágiles. \\
 \addlinespace
-\textbf{Decisión} & \texttt{Decision} & La solución adoptada y su alcance en el diseño. \\
-\addlinespace
-\textbf{Estado} & \texttt{Status} & Ciclo de vida: \emph{Pendiente, Decidida, Aprobada, Rechazada, Obsoleta}. \\
-\addlinespace
-\textbf{Restricciones} & \texttt{Constraints} & Límites impuestos por el entorno, presupuesto, leyes (GDPR) o tecnología existente. \\
-\addlinespace
-\textbf{Alternativas} & \texttt{Positions / Alternatives} & Soluciones tecnológicas o patrones viables considerados durante el análisis. \\
-\addlinespace
-\textbf{Justificación} & \texttt{Rationale / Argument} & El razonamiento detallado de por qué la opción elegida supera a las alternativas. \\
-\addlinespace
-\textbf{Implicaciones} & \texttt{Implications} & Consecuencias colaterales: nuevos componentes requeridos, costes de licencia, formación. \\
-\addlinespace
-\textbf{Relaciones} & \texttt{Related Decisions} & Vínculos con otras decisiones (si la permite, requiere, excluye o modifica). \\
-\addlinespace
-\textbf{Trazabilidad} & \texttt{Related Requirements} & Requisitos funcionales o atributos de calidad (RNF) que motivaron la decisión. \\
+\textbf{Anotaciones en código} & \texttt{@ArchDecision(id="AD-04")} sobre una clase o paquete Java. & Máxima proximidad al código; análisis estático en compilación. & Dispersión por el repositorio; inadecuado para decisiones transversales o de infraestructura. \\
 \bottomrule
 \end{tabularx}
-\caption{Atributos esenciales de la plantilla de Tyree y Akerman (2005).}
+\caption{Comparativa de las tres aproximaciones principales para la captura de ADD.}
+\label{tab:enfoques-captura}
+\end{table}
+
+\subsection{Atributos Generales de Caracterización}
+
+Independientemente de la plantilla específica, caracterizar una decisión requiere responder a preguntas elementales mediante un conjunto de atributos generales:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Nombre:} identificador corto y descriptivo de la decisión.
+  \item \textbf{Descripción de la decisión:} resumen breve pero suficientemente explicativo de lo que se decide.
+  \item \textbf{Estatus:} estado actual en su ciclo de vida (\emph{pendiente}, \emph{aprobada}, \emph{rechazada}, \emph{obsoleta}).
+  \item \textbf{Categoría:} ámbito técnico al que pertenece (estilo arquitectónico, persistencia, seguridad, despliegue).
+  \item \textbf{Lógica (\emph{Rationale}):} el motivo técnico y de negocio por el cual se toma esa decisión.
+  \item \textbf{Responsable:} arquitecto o equipo que propone y avala la decisión.
+  \item \textbf{Fecha:} momento temporal en el que se adopta o revisa.
+  \item \textbf{Pros y Contras (\emph{Pros/Cons}):} beneficios esperados y compromisos negativos asumidos.
+\end{itemize}
+
+\begin{ejemplo}{Caracterización básica: selección del estilo Cliente/Servidor}
+Supongamos que un equipo debe decidir cómo estructurar una aplicación de gestión corporativa y opta por el estilo arquitectónico \textbf{Cliente/Servidor}. Utilizando los atributos generales anteriores, la caracterización mínima quedaría así:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Nombre:} \texttt{ADD-001: Estilo Cliente/Servidor}.
+  \item \textbf{Descripción:} Separar la aplicación en clientes ligeros (interfaz de usuario) que solicitan servicios a un servidor central que aloja la lógica de negocio y el acceso a datos.
+  \item \textbf{Estatus:} Aprobada. \quad \textbf{Categoría:} Estilo arquitectónico.
+  \item \textbf{Lógica (motivo):} Permite centralizar la seguridad, las copias de seguridad y la lógica de negocio en un único servidor controlado, evitando replicar datos críticos en los equipos de escritorio de los empleados.
+  \item \textbf{Responsable:} Arquitecto Principal. \quad \textbf{Fecha:} 2026-03-10.
+  \item \textbf{Pros/Cons:} \emph{Pro:} administración centralizada y actualización sencilla de la lógica. \emph{Con:} el servidor central puede convertirse en cuello de botella o punto único de fallo si no se replica.
+\end{itemize}
+\end{ejemplo}
+
+\subsection{El Modelo Canónico de Tyree y Akerman (2005)}
+
+En 2005, los arquitectos Jeff Tyree y Art Akerman (de la entidad financiera Capital One) publicaron en \emph{IEEE Software} la primera plantilla formal y exhaustiva de la industria, estructurada en \textbf{14 atributos fijos} que sirvieron de cimiento para casi todas las metodologías posteriores. La Tabla~\ref{tab:tyree-akerman} recoge íntegramente los catorce atributos originales.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{r >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.3cm} X}
+\toprule
+\textbf{\#} & \textbf{Atributo original} & \textbf{Traducción} & \textbf{Propósito técnico} \\
+\midrule
+1 & \texttt{Issue} & Problema de diseño & Reto arquitectónico concreto que debe resolverse. \\
+2 & \texttt{Decision} & Decisión & Descripción precisa de la solución adoptada. \\
+3 & \texttt{Status} & Estado & Fase del ciclo de vida (\emph{Pendiente, Decidida, Aprobada, Rechazada}). \\
+4 & \texttt{Group} & Grupo & Categoría o área arquitectónica (seguridad, integración, datos). \\
+5 & \texttt{Assumptions} & Suposiciones & Premisas sobre el entorno o la carga futura que se asumen ciertas. \\
+6 & \texttt{Constraints} & Restricciones & Límites impuestos por el entorno, presupuesto, normativa legal (como el RGPD/GDPR) o tecnología heredada. \\
+7 & \texttt{Positions} & Alternativas & Opciones viables consideradas durante el análisis antes de decidir. \\
+8 & \texttt{Argument} & Argumentación & Justificación (\emph{rationale}) que explica por qué la opción elegida supera a las demás. \\
+9 & \texttt{Implications} & Implicaciones & Consecuencias colaterales: nuevos componentes, costes, formación o riesgos. \\
+10 & \texttt{Related decisions} & Decisiones relacionadas & Enlaces de dependencia o conflicto con otras ADD. \\
+11 & \texttt{Related requirements} & Requisitos relacionados & Requisitos funcionales y atributos de calidad (RNF) que motivan la decisión. \\
+12 & \texttt{Related artifacts} & Artefactos relacionados & \textbf{Otros elementos del diseño} impactados: diagramas, módulos, código o pruebas. \\
+13 & \texttt{Related principles} & Principios relacionados & Principios arquitectónicos corporativos que respalda o tensiona la decisión. \\
+14 & \texttt{Notes} & Notas & Actas de discusión, dudas abiertas y observaciones de reuniones de diseño. \\
+\bottomrule
+\end{tabularx}
+\caption{Los 14 atributos fijos completos de la plantilla de Tyree y Akerman (2005).}
 \label{tab:tyree-akerman}
 \end{table}
 
-\begin{importante}{Flexibilidad en la Captura}
-Uno de los mayores motivos de fracaso en la adopción de plantillas densas como la de Tyree \& Akerman en empresas ágiles es la \textbf{fatiga burocrática}: obligar a los ingenieros a rellenar 14 campos densos para cada pequeña decisión paraliza el desarrollo. Por ello, las metodologías modernas definen un conjunto \textbf{mínimo obligatorio} (Problema, Decisión, Justificación, Consecuencias) y dejan los atributos adicionales como opcionales según la criticidad del subsistema.
+\begin{importante}{Flexibilidad frente a fatiga burocrática}
+Aunque la plantilla de Tyree y Akerman es de gran rigor teórico, obligar a un equipo ágil a rellenar 14 campos exhaustivos para cada decisión genera \textbf{fatiga burocrática} y acaba provocando el abandono total de la documentación. Por ello, las prácticas actuales combinan un núcleo obligatorio pequeño (problema, decisión, justificación, consecuencias) con campos opcionales que solo se completan en decisiones de alto impacto.
 \end{importante}
 
+\subsection{Captura de Conocimiento con PAKME (2006) y el Enfoque \emph{Y-Statement}}
+
+Sobre la base teórica de Tyree y Akerman, Muhammad Ali Babar y colaboradores desarrollaron en 2006 \textbf{PAKME} (\emph{Process-based Architecture Knowledge Management Environment}), una plataforma web pionera para gestionar de forma sistemática el conocimiento arquitectónico. Sus rasgos distintivos son:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Extensión de Tyree y Akerman:} adopta su plantilla estructurada como base para capturar las decisiones.
+  \item \textbf{Vinculación con Atributos de Calidad (QA -- \emph{Quality Attributes}):} relaciona cada decisión y táctica arquitectónica con atributos medibles como rendimiento, disponibilidad, modificabilidad o seguridad.
+  \item \textbf{Compartición de conocimiento (\emph{knowledge sharing}):} ofrece un repositorio colaborativo centralizado accesible por múltiples equipos y proyectos.
+  \item \textbf{Catálogo de patrones de diseño (\emph{design patterns}):} captura patrones arquitectónicos y de diseño reutilizables enlazados con las decisiones que los aplican.
+  \item \textbf{Descripción de escenarios (\emph{scenarios}):} permite definir escenarios concretos de atributos de calidad (estímulo, entorno y respuesta esperada) para evaluar si la decisión satisface los requisitos no funcionales.
+\end{itemize}
+
+Arquitectónicamente, PAKME articula la gestión del conocimiento en torno a \textbf{cuatro pilares funcionales}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Captura:} registro estructurado de decisiones, escenarios, tácticas y patrones.
+  \item \textbf{Mantenimiento:} actualización del estado de las decisiones y evolución del repositorio conforme cambia el sistema.
+  \item \textbf{Recuperación:} búsqueda guiada por atributos de calidad, patrones o palabras clave para localizar conocimiento previo relevante.
+  \item \textbf{Presentación:} generación de informes y vistas comprensibles para los distintos \emph{stakeholders}.
+\end{enumerate}
+
+\begin{ejemplo}{Alternativa ultracompacta profesional: los \emph{Y-Statements} de Olaf Zimmermann}
+Cuando un equipo necesita capturar decisiones rápidas sin sacrificar el rigor lógico (por ejemplo, en el mensaje de un \emph{commit}, un diagrama o una pizarra), el investigador Olaf Zimmermann propuso los \textbf{\emph{Y-Statements}} (declaraciones en forma de «Y»), que condensan todo el núcleo de Tyree y Akerman en una única frase estructurada:
+\begin{quote}
+\emph{«En el contexto de} \textbf{[componente o caso de uso]}\emph{, afrontando} \textbf{[problema o requisito no funcional]}\emph{, decidimos adoptar} \textbf{[opción elegida]} \emph{y descartar} \textbf{[alternativas consideradas]}\emph{, para lograr} \textbf{[beneficios / atributos de calidad]}\emph{, aceptando} \textbf{[desventajas / compromisos asumidos]}\emph{».}
+\end{quote}
+\textbf{Ejemplo aplicado:} \emph{«En el contexto del servicio de pedidos, afrontando picos de tráfico en Black Friday con latencia inferior a 50\,ms, decidimos introducir Redis como caché en memoria y descartar consultas directas a PostgreSQL, para lograr respuestas submilisegundo en lecturas frecuentes, aceptando consistencia eventual durante 60 segundos y el coste operativo de administrar un clúster adicional».}
+\end{ejemplo}
+
 % ==============================================================================
-% SECCIÓN 3: LA VISTA DE LA DECISIÓN Y TRAZABILIDAD
+% SECCIÓN 3: LA VISTA DE LA DECISIÓN, PROCESOS AKM Y TRAZABILIDAD
 % ==============================================================================
-\section{La Vista de la Decisión y Procesos de AKM}
+\section{La Vista de la Decisión, Procesos de AKM y Trazabilidad}
 \label{sec:vista-decision-procesos}
 
-\subsection{La Vista de la Decisión en la Arquitectura}
+\subsection{La Vista de la Decisión sobre el Modelo 4+1 de Kruchten}
 
-En el modelo de vistas 4+1 de Kruchten, cada vista se centra en un aspecto estructural o de ejecución. Sin embargo, ninguna de ellas respondía al \emph{porqué} global.
+En 1995, Philippe Kruchten propuso el célebre \textbf{Modelo de Vistas 4+1} para describir la arquitectura de un sistema desde cinco perspectivas complementarias:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Vista Lógica (\emph{Logical View}):} estructura conceptual del dominio (clases, paquetes, subsistemas) orientada a los requisitos funcionales.
+  \item \textbf{Vista de Implementación (\emph{Implementation} o \emph{Development View}):} organización estática del código, módulos, bibliotecas y componentes desde el punto de vista del programador.
+  \item \textbf{Vista de Procesos (\emph{Process View}):} comportamiento en tiempo de ejecución, hilos, procesos, concurrencia y sincronización.
+  \item \textbf{Vista de Despliegue (\emph{Deployment} o \emph{Physical View}):} mapeo de los artefactos software sobre el hardware, servidores, contenedores y topología de red.
+  \item \textbf{Vista de Casos de Uso (+1, \emph{Use Case View}):} escenarios clave que integran y validan las otras cuatro vistas.
+\end{itemize}
+
+Aunque el modelo 4+1 cubría con solvencia el \emph{qué} y el \emph{cómo}, ninguna de sus cinco vistas explicaba explícitamente el \emph{porqué} global del diseño. Para colmar este vacío, Juan Carlos Dueñas y Rafael Capilla propusieron en 2005 incorporar la \textbf{Vista de la Decisión}.
 
 \begin{definicion}{Vista de la Decisión (\emph{Decision View})}
-La **Vista de la Decisión** es una vista arquitectónica transversal que documenta las razones, alternativas, compromisos y justificaciones que motivan los elementos presentes en todas las restantes vistas del sistema.
+La \textbf{Vista de la Decisión} es una vista arquitectónica transversal que documenta las decisiones de diseño (\emph{Design Decisions}) y su justificación (\emph{Design Rationale}), actuando como nexo bidireccional entre los requisitos (y casos de uso) y las cuatro vistas estructurales y de ejecución del modelo 4+1.
 \end{definicion}
+
+Tal y como se representa en la Figura~\ref{fig:decision-view-transversal}, la Vista de la Decisión no reemplaza a las vistas tradicionales, sino que las atraviesa y conecta en doble sentido: los requisitos y casos de uso motivan decisiones, las cuales configuran los elementos de las vistas lógica, de implementación, de procesos y de despliegue; recíprocamente, las restricciones descubiertas en cualquiera de esas vistas (por ejemplo, una limitación física en despliegue) retroalimentan nuevas decisiones y pueden exigir renegociar requisitos.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  viewBox/.style={rectangle, draw=primary, fill=primary!15, thick, rounded corners=2mm, minimum width=2.6cm, minimum height=1cm, align=center},
-  decView/.style={rectangle, draw=accent, fill=accent!25, line width=1.5pt, rounded corners=3mm, minimum width=4cm, minimum height=2.8cm, align=center},
-  arrow/.style={-{Stealth[scale=1.1]}, line width=1.2pt, color=secondary}
+  viewBox/.style={rectangle, draw=primary, fill=primary!12, thick, rounded corners=2mm, minimum width=3.2cm, minimum height=1.15cm, align=center},
+  reqBox/.style={rectangle, draw=secondary, fill=secondary!12, thick, rounded corners=2mm, minimum width=6.0cm, minimum height=1.1cm, align=center},
+  decView/.style={rectangle, draw=accent, fill=accent!22, line width=1.5pt, rounded corners=3mm, minimum width=4.3cm, minimum height=2.5cm, align=center},
+  bidir/.style={{Stealth[scale=1.1]}-{Stealth[scale=1.1]}, line width=1.25pt, color=secondary}
 ]
+  % Requisitos + Casos de Uso
+  \node[reqBox] (uc) at (0, 3.6) {\textbf{Requisitos (\emph{Requirements})} y \textbf{Vista de Casos de Uso (+1)}\\[2pt]\scriptsize Escenarios funcionales y atributos de calidad};
+
   % Vistas 4+1
-  \node[viewBox] (log) at (-4, 2) {\textbf{Vista Lógica}\\[2pt]\scriptsize Clases / Paquetes};
-  \node[viewBox] (imp) at (4, 2) {\textbf{Vista Implement.}\\[2pt]\scriptsize Componentes / Libs};
-  \node[viewBox] (proc) at (-4, -2) {\textbf{Vista Procesos}\\[2pt]\scriptsize Hilos / Concurrencia};
-  \node[viewBox] (dep) at (4, -2) {\textbf{Vista Despliegue}\\[2pt]\scriptsize Servidores / Cloud};
-  \node[viewBox, fill=textdark!15] (uc) at (0, 3.2) {\textbf{Casos de Uso (+1)}};
+  \node[viewBox] (log) at (-4.8, 1.55) {\textbf{Vista Lógica}\\[2pt]\scriptsize Clases / Paquetes};
+  \node[viewBox] (imp) at (4.8, 1.55) {\textbf{Vista Implementación}\\[2pt]\scriptsize Componentes / Código};
+  \node[viewBox] (proc) at (-4.8, -1.45) {\textbf{Vista de Procesos}\\[2pt]\scriptsize Hilos / Concurrencia};
+  \node[viewBox] (dep) at (4.8, -1.45) {\textbf{Vista de Despliegue}\\[2pt]\scriptsize Servidores / Cloud};
 
   % Decision View Transversal
-  \node[decView] (dec) at (0, 0) {\large\textbf{VISTA DE LA}\\ \large\textbf{DECISIÓN}\\ \footnotesize (ADD \& Rationale)\\[4pt]\scriptsize \textcolor{primary}{Transversal a todo el sistema}};
+  \node[decView] (dec) at (0, 0.05) {\textbf{VISTA DE LA DECISIÓN}\\[2pt]\footnotesize (\emph{Decision View})\\[4pt]\scriptsize \emph{Design Decisions \& Rationale}\\[2pt]\scriptsize \textcolor{primary}{Transversal al modelo 4+1}};
 
-  \draw[arrow] (dec) -- (log);
-  \draw[arrow] (dec) -- (imp);
-  \draw[arrow] (dec) -- (proc);
-  \draw[arrow] (dec) -- (dep);
-  \draw[arrow] (uc) -- (dec);
+  \draw[bidir] (uc) -- (dec);
+  \draw[bidir] (dec) -- (log);
+  \draw[bidir] (dec) -- (imp);
+  \draw[bidir] (dec) -- (proc);
+  \draw[bidir] (dec) -- (dep);
 \end{tikzpicture}
-\caption{La Vista de la Decisión como dimensión transversal que ilumina las vistas del modelo 4+1.}
+\caption{La Vista de la Decisión como dimensión transversal y bidireccional entre los requisitos, los casos de uso y las cuatro vistas del modelo 4+1.}
 \label{fig:decision-view-transversal}
 \end{figure}
 
-\subsection{Procesos del Ciclo de Vida de AKM}
+\subsection{Procesos del Ciclo de Vida de AKM y el Histórico de Decisiones}
 
-La Gestión del Conocimiento Arquitectónico (\emph{Architecture Knowledge Management - AKM}) abarca cuatro grandes procesos interconectados:
+Capturar y describir una ADD es únicamente el primer eslabón de un ciclo de vida completo. La \textbf{Gestión del Conocimiento Arquitectónico (AKM -- \emph{Architecture Knowledge Management})} se articula en \textbf{cuatro macroprocesos} que engloban \textbf{doce subprocesos} concretos, ilustrados en la Figura~\ref{fig:akm-ciclo}:
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  core/.style={circle, draw=primary, fill=primary!20, line width=1.5pt, minimum size=2.4cm, align=center},
-  proc/.style={rectangle, draw=secondary, fill=bglight, thick, rounded corners=2mm, minimum width=3.2cm, minimum height=1.1cm, align=center},
+  core/.style={circle, draw=primary, fill=primary!18, line width=1.5pt, minimum size=2.45cm, align=center},
+  proc/.style={rectangle, draw=secondary, fill=bglight, thick, rounded corners=2mm, minimum width=3.75cm, minimum height=1.25cm, align=center},
   arrow/.style={-{Stealth[scale=1.1]}, line width=1.2pt}
 ]
   \node[core] (center) at (0, 0) {\textbf{Decisión de}\\ \textbf{Diseño (ADD)}};
 
-  \node[proc, fill=primary!10] (create) at (0, 2.8) {\textbf{Crear (\emph{Create})}\\[2pt]\scriptsize Make $\cdot$ Characterize $\cdot$ Store};
-  \node[proc, fill=secondary!10] (share) at (4.5, 0) {\textbf{Compartir (\emph{Share})}\\[2pt]\scriptsize Communicate $\cdot$ Review $\cdot$ Subscribe};
-  \node[proc, fill=accent!15] (assess) at (0, -2.8) {\textbf{Evaluar (\emph{Assess})}\\[2pt]\scriptsize Evaluate $\cdot$ Validate $\cdot$ Recommend};
-  \node[proc, fill=alertgreen!15] (learn) at (-4.5, 0) {\textbf{Aprender (\emph{Learn})}\\[2pt]\scriptsize Reuse $\cdot$ Teach $\cdot$ Detect Errors};
+  \node[proc, fill=primary!10] (create) at (0, 2.9) {\textbf{Crear (\emph{Create})}\\[2pt]\scriptsize Make $\cdot$ Characterize\\ \scriptsize Store};
+  \node[proc, fill=secondary!10] (share) at (4.85, 0) {\textbf{Compartir (\emph{Share})}\\[2pt]\scriptsize Review $\cdot$ Communicate\\ \scriptsize Subscribe};
+  \node[proc, fill=accent!15] (assess) at (0, -2.9) {\textbf{Evaluar (\emph{Assess})}\\[2pt]\scriptsize Evaluate $\cdot$ Validate\\ \scriptsize Recommend};
+  \node[proc, fill=alertgreen!15] (learn) at (-4.85, 0) {\textbf{Aprender (\emph{Learn})}\\[2pt]\scriptsize Reuse $\cdot$ Teach\\ \scriptsize Detect wrong decisions};
 
   \draw[arrow, color=primary] (create) -- (center);
   \draw[arrow, color=secondary] (center) -- (share);
   \draw[arrow, color=accent] (center) -- (assess);
   \draw[arrow, color=alertgreen] (learn) -- (center);
 
+  \draw[arrow, dashed, color=textdark] (create.east) -| (share.north);
   \draw[arrow, dashed, color=textdark] (share.south) |- (assess.east);
   \draw[arrow, dashed, color=textdark] (assess.west) -| (learn.south);
   \draw[arrow, dashed, color=textdark] (learn.north) |- (create.west);
-  \draw[arrow, dashed, color=textdark] (create.east) -| (share.north);
 \end{tikzpicture}
-\caption{Ciclo de vida integral de los procesos de Architecture Knowledge Management (AKM).}
+\caption{Ciclo de vida integral de los cuatro macroprocesos y doce subprocesos de \emph{Architecture Knowledge Management} (AKM).}
 \label{fig:akm-ciclo}
 \end{figure}
 
-\subsection{Trazabilidad Externa: Forward y Backward Traceability}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Crear (\emph{Create}):} Genera y consolida el conocimiento nuevo en el repositorio.
+  \begin{itemize}[leftmargin=1.2em]
+    \item \emph{Make} (Tomar): deliberar sobre las alternativas y adoptar la decisión técnica.
+    \item \emph{Characterize} (Caracterizar): estructurar sus atributos, contexto, justificación y consecuencias mediante una plantilla u ontología.
+    \item \emph{Store} (Almacenar): persistir la decisión en el repositorio de conocimiento junto con la arquitectura.
+  \end{itemize}
+  \item \textbf{Compartir (\emph{Share}):} Difunde el conocimiento para que deje de ser propiedad de una sola persona.
+  \begin{itemize}[leftmargin=1.2em]
+    \item \emph{Review} (Revisar): someter la decisión a inspección crítica por pares antes de aprobarla.
+    \item \emph{Communicate} (Comunicar): dar a conocer activamente las decisiones aprobadas a todos los equipos e interesados (\emph{stakeholders}).
+    \item \emph{Subscribe} (Suscribirse): permitir que los ingenieros reciban avisos automáticos cuando se modifique o reemplace una decisión que afecta a sus módulos.
+  \end{itemize}
+  \item \textbf{Evaluar (\emph{Assess}):} Comprueba la calidad técnica de las decisiones y guía decisiones futuras.
+  \begin{itemize}[leftmargin=1.2em]
+    \item \emph{Evaluate} (Evaluar): analizar el impacto de la decisión sobre los atributos de calidad y sus compromisos.
+    \item \emph{Validate} (Validar): comprobar que la decisión cumple realmente con los requisitos, restricciones legales y arquitectura vigente.
+    \item \emph{Recommend} (Recomendar): sugerir decisiones, estilos o patrones ya probados para asesorar a arquitectos menos expertos.
+  \end{itemize}
+  \item \textbf{Aprender (\emph{Learn}):} Cierra el bucle transformando la experiencia pasada en mejora organizativa.
+  \begin{itemize}[leftmargin=1.2em]
+    \item \emph{Reuse} (Reutilizar): aprovechar decisiones y soluciones validadas en nuevos sistemas o módulos análogos.
+    \item \emph{Teach} (Enseñar): emplear casos reales del repositorio para formar a nuevos miembros del equipo.
+    \item \emph{Detect wrong decisions} (Detectar decisiones erróneas): identificar decisiones que resultaron equivocadas o subóptimas en producción, analizar su causa raíz y evitar repetirlas.
+  \end{itemize}
+\end{enumerate}
 
-Las decisiones de diseño actúan como el nodo central que conecta los requisitos con los artefactos de software:
+En la práctica diaria, todo este ciclo operativo se traduce en cuatro obligaciones continuas: (1)~capturar las ADD y documentarlas junto con su arquitectura, (2)~establecer relaciones de trazabilidad con requisitos y artefactos arquitectónicos, (3)~compartirlas con los \emph{stakeholders} (\emph{knowledge sharing}) y (4)~mantenerlas y evolucionarlas a lo largo del tiempo en un \textbf{Histórico de Decisiones (\emph{Decision History})}.
+
+\begin{principio}{Inmutabilidad del Histórico de Decisiones (\emph{Decision History})}
+Una decisión arquitectónica aprobada \textbf{nunca se borra ni se reescribe en silencio} cuando el sistema evoluciona. Si una elección deja de ser válida (por ejemplo, pasar de una base de datos monolítica a particionado distribuido), el registro antiguo se conserva intacto en el repositorio Git cambiando únicamente su estado de \texttt{accepted} a \texttt{superseded by ADR-XXXX}, y se redacta un nuevo registro que enlaza con el anterior. Así se preserva la historia real de por qué el sistema llegó a ser como es.
+\end{principio}
+
+\subsection{Trazabilidad Externa: \emph{Forward} y \emph{Backward Traceability}}
+
+Al situarse las decisiones de diseño exactamente entre los requisitos y la arquitectura, podemos tender enlaces bidireccionales explícitos entre los tres niveles, tal como muestra la Figura~\ref{fig:trazabilidad-externa}.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  req/.style={rectangle, draw=accent, fill=accent!20, thick, rounded corners=1.5mm, minimum width=2.8cm, minimum height=0.8cm, align=center},
-  dec/.style={rectangle, draw=secondary, fill=secondary!20, thick, rounded corners=1.5mm, minimum width=2.8cm, minimum height=0.8cm, align=center},
-  arch/.style={rectangle, draw=primary, fill=primary!20, thick, rounded corners=1.5mm, minimum width=2.8cm, minimum height=0.8cm, align=center},
-  arrow/.style={-{Stealth[scale=1.1]}, line width=1.2pt}
+  req/.style={rectangle, draw=accent, fill=accent!18, thick, rounded corners=1.5mm, minimum width=3.2cm, minimum height=0.82cm, align=center},
+  dec/.style={rectangle, draw=secondary, fill=secondary!18, thick, rounded corners=1.5mm, minimum width=3.4cm, minimum height=0.85cm, align=center},
+  arch/.style={rectangle, draw=primary, fill=primary!18, thick, rounded corners=1.5mm, minimum width=3.2cm, minimum height=0.85cm, align=center},
+  link/.style={{Stealth[scale=0.95]}-{Stealth[scale=0.95]}, line width=1.1pt}
 ]
   % Nivel Requisitos
-  \node[req] (rf1) at (-4.5, 1.5) {\scriptsize RF-01: Pedidos Online};
-  \node[req] (rnf1) at (-4.5, 0) {\scriptsize RNF-01: Alta Disp. 99.99\%};
-  \node[req] (rnf2) at (-4.5, -1.5) {\scriptsize RNF-02: Latencia $<$ 50ms};
+  \node[req] (rf1) at (-4.8, 1.35) {\scriptsize RF-01: Pedidos Online};
+  \node[req] (rnf1) at (-4.8, 0) {\scriptsize RNF-01: Disp. 99.99\%};
+  \node[req] (rnf2) at (-4.8, -1.35) {\scriptsize RNF-02: Latencia $<$ 50\,ms};
 
   % Nivel Decisiones
-  \node[dec] (dd1) at (0, 1) {\textbf{DD-01: Estilo Microserv.}};
-  \node[dec] (dd2) at (0, -0.8) {\textbf{DD-02: Redis en Caché}};
+  \node[dec] (dd1) at (0, 0.85) {\footnotesize \textbf{DD-01:} Microservicios};
+  \node[dec] (dd2) at (0, -0.85) {\footnotesize \textbf{DD-02:} Caché Redis};
 
   % Nivel Arquitectura
-  \node[arch] (comp1) at (4.5, 1) {\scriptsize Componente: OrderAPI};
-  \node[arch] (comp2) at (4.5, -0.8) {\scriptsize Componente: RedisCluster};
+  \node[arch] (comp1) at (4.8, 0.85) {\scriptsize Comp.: \texttt{OrderAPI}};
+  \node[arch] (comp2) at (4.8, -0.85) {\scriptsize Comp.: \texttt{RedisCluster}};
 
-  \draw[arrow, color=secondary] (rf1) -- (dd1);
-  \draw[arrow, color=secondary] (rnf1) -- (dd1);
-  \draw[arrow, color=secondary] (rnf2) -- (dd2);
-  \draw[arrow, color=primary] (dd1) -- (comp1);
-  \draw[arrow, color=primary] (dd2) -- (comp2);
+  % Enlaces bidireccionales
+  \draw[link, color=secondary] (rf1.east) -- (dd1.west);
+  \draw[link, color=secondary] (rnf1.east) -- (dd1.west);
+  \draw[link, color=secondary] (rnf2.east) -- (dd2.west);
+  \draw[link, color=primary] (dd1.east) -- (comp1.west);
+  \draw[link, color=primary] (dd2.east) -- (comp2.west);
 
-  \node[above] at (0, 2.3) {\textcolor{secondary}{\textbf{Trazabilidad Hacia Delante (\emph{Forward Traceability}) $\longrightarrow$}}};
-  \node[below] at (0, -2.3) {\textcolor{accent}{\textbf{$\longleftarrow$ Trazabilidad Hacia Atrás (\emph{Backward Traceability})}}};
+  % Flecha superior Forward
+  \draw[-{Stealth[scale=1.25]}, line width=1.8pt, color=secondary] (-5.8, 2.35) -- (5.8, 2.35)
+    node[midway, above=3pt, align=center] {\footnotesize \textcolor{secondary}{\textbf{Trazabilidad Hacia Delante (\emph{Forward Traceability}):} Análisis de impacto}};
+
+  % Flecha inferior Backward
+  \draw[-{Stealth[scale=1.25]}, line width=1.8pt, color=accent] (5.8, -2.35) -- (-5.8, -2.35)
+    node[midway, below=3pt, align=center] {\footnotesize \textcolor{accent}{\textbf{Trazabilidad Hacia Atrás (\emph{Backward Traceability}):} Auditoría y origen de errores}};
 \end{tikzpicture}
-\caption{Trazabilidad Externa: Análisis de impacto hacia delante y verificación hacia atrás.}
+\caption{Trazabilidad externa bidireccional: flujo hacia delante (\emph{forward}) para análisis de impacto y flujo hacia atrás (\emph{backward}) para auditar el origen de una decisión.}
 \label{fig:trazabilidad-externa}
 \end{figure}
 
 \begin{definicion}{Modalidades de Trazabilidad Externa}
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Trazabilidad Hacia Delante (\emph{Forward Traceability}):} Del Requisito $\to$ a la Decisión $\to$ a la Arquitectura. Se utiliza para el \textbf{análisis de impacto}: si el cliente cambia o añade un requisito, el arquitecto identifica inmediatamente qué decisiones quedan invalidadas y qué componentes específicos deben refactorizarse.
-  \item \textbf{Trazabilidad Hacia Atrás (\emph{Backward Traceability}):} De la Arquitectura $\to$ a la Decisión $\to$ al Requisito. Se utiliza para \textbf{auditoría y justificación}: permite descubrir el origen legítimo de cualquier componente en el sistema o detectar código huérfano / decisiones erróneas que no responden a ningún requisito real.
+  \item \textbf{Trazabilidad Hacia Delante (\emph{Forward Traceability}):} Recorre el camino \emph{Requisito $\rightarrow$ Decisión $\rightarrow$ Arquitectura}. Sirve para realizar el \textbf{análisis de impacto}: si el cliente modifica, elimina o añade un requisito, el arquitecto detecta al instante qué decisiones quedan obsoletas o invalidadas y qué componentes exactos deben refactorizarse.
+  \item \textbf{Trazabilidad Hacia Atrás (\emph{Backward Traceability}):} Recorre el camino inverso \emph{Arquitectura $\rightarrow$ Decisión $\rightarrow$ Requisito}. Se emplea para \textbf{auditoría y diagnóstico de causas}: permite averiguar el origen legítimo (el requisito) de cualquier componente existente, identificar código huérfano y, especialmente, rastrear qué requisito mal formulado o ambiguo originó una \textbf{decisión de diseño mal tomada} (por ejemplo, un patrón mal seleccionado que provoca fallos en producción).
 \end{itemize}
 \end{definicion}
 
-\subsection{Trazabilidad Interna y Relaciones Ontológicas entre Decisiones}
+\subsection{Trazabilidad Interna, Granularidad y la Ontología de Kruchten (2004)}
 
-Las decisiones de diseño no son átomos aislados: interactúan entre sí formando un grafo de dependencias internas. En modelos ontológicos se definen cuatro relaciones cardinales:
+Las decisiones de diseño nunca existen en el vacío: elegir una opción suele habilitar otras decisiones, exigir nuevos mecanismos o prohibir alternativas incompatibles. Las dependencias directas entre unas decisiones y otras conforman la \textbf{trazabilidad interna}, imprescindible para saber qué otras decisiones se ven arrastradas cuando una cambia.
+
+Antes de revisar ejemplos reales de la Tabla~\ref{tab:relaciones-ontologicas}, conviene aclarar brevemente varios términos industriales que aparecen en ellos:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{JWT (\emph{JSON Web Token}):} estándar compacto y firmado digitalmente que permite autenticar y transmitir la identidad de un usuario entre cliente y servidor sin almacenar sesiones en memoria.
+  \item \textbf{\emph{API Gateway}:} componente de entrada único que actúa como «recepcionista» de un sistema distribuido, centralizando el enrutamiento, la seguridad y el control de tráfico hacia los servicios internos.
+  \item \textbf{\emph{Database-per-Service}:} patrón de microservicios en el que cada servicio posee su propia base de datos privada y aislada, prohibiendo que otros servicios accedan a sus tablas directamente.
+  \item \textbf{Patrón \emph{SAGA}:} mecanismo para coordinar transacciones distribuidas que abarcan varios microservicios mediante una secuencia de transacciones locales y acciones de compensación en caso de fallo.
+  \item \textbf{Kubernetes y KEDA:} Kubernetes es la plataforma estándar para orquestar contenedores en producción; KEDA (\emph{Kubernetes Event-driven Autoscaling}) es una extensión que escala automáticamente el número de réplicas de un servicio en función de eventos externos (como la longitud de una cola de mensajes).
+\end{itemize}
+
+La Tabla~\ref{tab:relaciones-ontologicas} detalla las cinco relaciones fundamentales en la trazabilidad interna, distinguiendo con precisión entre \textbf{permitir} (habilitar una posibilidad) y \textbf{requerir} (imponer una dependencia obligatoria).
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{l p{3.5cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.9cm} X}
 \toprule
-\textbf{Relación Ontológica} & \textbf{Semántica Formal} & \textbf{Ejemplo Real en Arquitectura} \\
+\textbf{Relación} & \textbf{Semántica formal} & \textbf{Ejemplo real en arquitectura} \\
 \midrule
-\textbf{Relacionada con} & Asociación informativa general. & La decisión de autenticación JWT está relacionada con el Gateway. \\
+\textbf{Relacionada con} (\emph{relates-to}) & Asociación informativa general entre dos decisiones. & La decisión de usar autenticación mediante \emph{JWT} está relacionada con el diseño del \emph{API Gateway}. \\
 \addlinespace
-\textbf{Permite / Requiere} & $A$ habilita la adopción de $B$, o $B$ no puede existir sin $A$. & Adoptar \emph{Database-per-Service} requiere implementar el patrón \emph{SAGA}. \\
+\textbf{Permite} (\emph{enables}) & La decisión $A$ hace técnicamente viable o habilita adoptar $B$. & Contenerizar los servicios con Docker \textbf{permite} adoptar autoescalado elástico con Kubernetes y KEDA. \\
 \addlinespace
-\textbf{Excluye} & $A$ y $B$ son mutuamente excluyentes. & Elegir una arquitectura monolítica embebida de 2 capas \textbf{excluye} desplegar un clúster de microservicios con Kubernetes. \\
+\textbf{Requiere} (\emph{depends-on}) & La decisión $A$ exige obligatoriamente implementar $B$ para funcionar. & Adoptar el patrón \emph{Database-per-Service} \textbf{requiere} implementar el patrón \emph{SAGA} para mantener consistencia entre servicios. \\
 \addlinespace
-\textbf{En Conflicto con} & $A$ y $B$ entran en fricción de atributos de calidad. & Requerir cifrado de extremo a extremo entra en conflicto con inspección de paquetes en el API Gateway. \\
+\textbf{Excluye} (\emph{excludes}) & $A$ y $B$ son mutuamente excluyentes e incompatibles. & Si utilizamos una \textbf{arquitectura de 2 capas}, esta \textbf{excluye} la posibilidad de incluir el \emph{middleware} X (o desplegar una malla de microservicios). \\
+\addlinespace
+\textbf{En conflicto con} (\emph{conflicts-with}) & $A$ y $B$ generan fricción de atributos de calidad que exige un compromiso. & Exigir cifrado de extremo a extremo entra \textbf{en conflicto con} la inspección profunda de peticiones en el \emph{API Gateway}. \\
 \bottomrule
 \end{tabularx}
-\caption{Tipología de relaciones en la trazabilidad interna entre decisiones.}
+\caption{Tipología de relaciones en la trazabilidad interna entre decisiones de diseño.}
 \label{tab:relaciones-ontologicas}
 \end{table}
 
+Para formalizar por completo el universo de las decisiones de diseño, Philippe Kruchten propuso en 2004 una \textbf{ontología de decisiones arquitectónicas} que clasifica toda decisión según tres ejes ortogonales —\emph{tipo}, \emph{estado} y \emph{alcance}— recogidos en la Tabla~\ref{tab:ontologia-kruchten}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.8cm} X}
+\toprule
+\textbf{Eje de la ontología} & \textbf{Categoría / Valores} & \textbf{Significado y ejemplo} \\
+\midrule
+\multirow{4}{2.9cm}{\raggedright\textbf{Tipo de decisión} (\emph{Decision Kind})} & \textbf{Ontocrises} (Existencia) & Deciden qué elementos, subsistemas o patrones \emph{existen} en el sistema (estructurales o de comportamiento). Ej.: «Añadir un bus de eventos Kafka». \\
+\addlinespace
+ & \textbf{Anticrises} (Prohibición) & Deciden la \emph{no existencia} o veto explícito de una solución. Ej.: «Prohibir el acceso directo a la base de datos desde la interfaz móvil». \\
+\addlinespace
+ & \textbf{Diacrises} (Propiedad / Regla) & Establecen reglas, directrices de diseño o cualidades transversales. Ej.: «Todas las APIs públicas seguirán OpenAPI 3 y paginación por cursor». \\
+\addlinespace
+ & \textbf{Pericrises} (Ejecutiva / Org.) & Decisiones de proceso, equipo, herramientas, presupuesto o licencias. Ej.: «Utilizar GitHub Actions y despliegues en AWS Europa». \\
+\midrule
+\textbf{Estado} (\emph{Decision State}) & \emph{Idea} $\to$ \emph{Tentative} $\to$ \emph{Decided} $\to$ \emph{Approved} (y \emph{Challenged}, \emph{Rejected}, \emph{Obsolesced}) & Ciclo de vida formal de una decisión: nace como idea, pasa a tentativa, se decide y aprueba; puede ser cuestionada (\emph{challenged}), rechazada (\emph{rejected}) o quedar obsoleta (\emph{obsolesced}). \\
+\midrule
+\textbf{Alcance} (\emph{Decision Scope}) & \emph{System}, \emph{Time}, \emph{Organization} & Delimita dónde y cuándo aplica la decisión: al sistema o subsistema (\emph{System}), a una fase o horizonte temporal (\emph{Time}) o a toda la empresa (\emph{Organization}). \\
+\bottomrule
+\end{tabularx}
+\caption{Ontología de decisiones arquitectónicas de Philippe Kruchten (2004).}
+\label{tab:ontologia-kruchten}
+\end{table}
+
 \begin{antipatron}{Explosión Combinatoria por Granularidad Excesiva}
-Si el equipo intenta documentar decisiones a un nivel de granularidad microscópico (e.g., cada nombre de variable o cada bucle \texttt{for}), el grafo de dependencias se vuelve inabarcable e inútil. Como regla de oro, **las decisiones arquitectónicas deben acotarse al nivel de componentes, paquetes, estilos, tecnologías clave e interfaces principales**.
+Si la granularidad de las decisiones capturadas es demasiado fina (por ejemplo, documentar decisiones triviales clase por clase o método por método), la red de dependencias internas crece exponencialmente hasta volverse inmanejable e inútil. Por ello rige una pauta fundamental de diseño: \textbf{limitar las decisiones a nivel de clase en la arquitectura}, acotando la captura a estilos, subsistemas, componentes, tecnologías clave, patrones estructurales e interfaces principales.
 \end{antipatron}
 
 % ==============================================================================
-% SECCIÓN 4: HERRAMIENTAS DE AKM
+% SECCIÓN 4: HERRAMIENTAS DE AKM Y SU EVOLUCIÓN HISTÓRICA
 % ==============================================================================
 \section{Herramientas de AKM y su Evolución Histórica}
 \label{sec:herramientas-akm}
 
-Desde 2004, la comunidad científica e industrial desarrolló herramientas para capturar, almacenar y razonar sobre el conocimiento arquitectónico:
+\begin{historia}{Del laboratorio académico (2004--2014) al estándar ligero en Git}
+A partir de 2004--2005, la comunidad científica de ingeniería del software creó una oleada de \textbf{prototipos de investigación} diseñados para capturar, almacenar, trazar y compartir decisiones de diseño. Aunque estas herramientas académicas aportaron ideas brillantísimas (trazabilidad bidireccional, consenso difuso, integración con UML y modelos QOC), la mayoría sufrió un problema de adopción industrial: vivían en servidores externos desconectados del código, exigían mucho mantenimiento manual y rompían el flujo diario del programador. Esa lección histórica explica por qué, años después, triunfaron en la industria los \textbf{ADRs ligeros en ficheros Markdown versionados dentro del propio repositorio Git}.
+\end{historia}
+
+La evolución de las herramientas de AKM se organiza históricamente en \textbf{tres generaciones académicas} (2004--2014), seguidas por la consolidación del estándar industrial ligero posterior, tal como muestra la Figura~\ref{fig:herramientas-generaciones}.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  genBox/.style={rectangle, draw=primary, fill=bglight, thick, rounded corners=3mm, inner sep=8pt, align=center},
-  arrow/.style={-{Stealth[scale=1.2]}, line width=1.5pt, color=secondary}
+  genBox/.style={rectangle, draw=primary, fill=bglight, thick, rounded corners=2.5mm, inner sep=6pt, text width=3.85cm, minimum height=3.85cm, align=center},
+  indBox/.style={rectangle, draw=alertgreen, fill=alertgreen!10, thick, rounded corners=2.5mm, inner sep=6pt, text width=13.4cm, align=center},
+  arrow/.style={-{Stealth[scale=1.15]}, line width=1.4pt, color=secondary}
 ]
-  \node[genBox, text width=3.4cm, fill=primary!10] (g1) at (-4.2, 0) {
-    \textbf{1ª Generación}\\[2pt]
+  \node[genBox, fill=primary!10] (g1) {
+    \textbf{1ª Generación}\\[1pt]
     \scriptsize (2004--2006)\\[4pt]
-    \footnotesize \textbf{Captura Estática}\\[2pt]
+    \footnotesize \textbf{Captura y Modelado}\\[3pt]
     \scriptsize RAT $\cdot$ Archium\\
-    \scriptsize PAKME $\cdot$ AREL
+    \scriptsize AREL / eAREL\\
+    \scriptsize PAKME $\cdot$ \textbf{ADDSS}
   };
 
-  \node[genBox, text width=3.8cm, fill=secondary!10] (g2) at (0, 0) {
-    \textbf{2ª Generación}\\[2pt]
-    \scriptsize (2006--2011)\\[4pt]
-    \footnotesize \textbf{Soporte Web y Trazas}\\[2pt]
-    \scriptsize \textbf{ADDSS} (URJC)\\
-    \scriptsize EAGLE $\cdot$ AdWiki $\cdot$ SEURAT\\
-    \scriptsize Knowledge Architect (KA)
+  \node[genBox, fill=secondary!10, right=0.75cm of g1] (g2) {
+    \textbf{2ª Generación}\\[1pt]
+    \scriptsize (2006--2010)\\[4pt]
+    \footnotesize \textbf{Web, Wikis y Trazas}\\[3pt]
+    \scriptsize SEURAT $\cdot$ KA\\
+    \scriptsize EAGLE $\cdot$ ADkWik\\
+    \scriptsize \textbf{ADDSS 2.0}
   };
 
-  \node[genBox, text width=3.6cm, fill=accent!15] (g3) at (4.4, 0) {
-    \textbf{3ª Generación}\\[2pt]
-    \scriptsize (2012--Presente)\\[4pt]
-    \footnotesize \textbf{Colaboración y QOC}\\[2pt]
-    \scriptsize SAW $\cdot$ ADvISE\\
-    \scriptsize CoCoADvISE $\cdot$ ADMentor\\
-    \scriptsize \textbf{ADRs / MADR (Git)}
+  \node[genBox, fill=accent!14, right=0.75cm of g2] (g3) {
+    \textbf{3ª Generación}\\[1pt]
+    \scriptsize (2010--2014)\\[4pt]
+    \footnotesize \textbf{Colaboración y QOC}\\[3pt]
+    \scriptsize ADDM* $\cdot$ ADDSS 2.1*\\
+    \scriptsize RGT* $\cdot$ SAW* $\cdot$ ADvISE*\\
+    \scriptsize Decision Architect*\\
+    \scriptsize CoCoADvISE* $\cdot$ ADMentor
   };
 
   \draw[arrow] (g1.east) -- (g2.west);
   \draw[arrow] (g2.east) -- (g3.west);
+
+  % Separación hacia el estándar industrial ligero
+  \node[indBox, below=0.95cm of g2] (ind) {
+    \textbf{Estándar Industrial Ligero Posterior (2011--Presente) -- \emph{Docs-as-Code} en Git}\\[2pt]
+    \scriptsize ADRs en texto plano $\cdot$ \textbf{MADR} $\cdot$ \texttt{adr-tools} $\cdot$ \textbf{ADR Manager} $\cdot$ \texttt{log4brains}
+  };
+
+  \draw[arrow, dashed, color=alertgreen] (g3.south) -- (g3.south |- ind.north)
+    node[midway, left=4pt] {\scriptsize \textcolor{alertgreen}{Transición hacia menor fricción}};
+
+  \node[below=0.2cm of ind, text width=13.4cm, align=center] {\scriptsize \emph{Nota:} Las tres generaciones superiores corresponden a prototipos académicos (2004--2014). El asterisco (\texttt{*}) indica soporte colaborativo y distribuido.};
 \end{tikzpicture}
-\caption{Cronología evolutiva de las tres generaciones de herramientas de AKM.}
+\caption{Cronología evolutiva de las tres generaciones académicas de herramientas de AKM y su transición al estándar industrial ligero.}
 \label{fig:herramientas-generaciones}
 \end{figure}
 
-\subsection{Herramientas Destacadas}
+\subsection{Primera y Segunda Generación: Captura, Modelado y Compartición Web}
 
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{PAKME (2006):} Herramienta web basada en la plantilla de Tyree \& Akerman con soporte para atributos de calidad y patrones de diseño (Babar et al.).
-  \item \textbf{Archium:} Herramienta de modelado y extensión de lenguaje que emitía alertas cuando se introducían decisiones incompatibles.
-  \item \textbf{ADDSS (Architecture Design Decision Support System, 2006--2011):}\\
-  Desarrollada en la Universidad Rey Juan Carlos (Capilla et al.). Fue pionera en:
-    \begin{itemize}
-      \item Gestión web de decisiones asociadas a vistas arquitectónicas.
-      \item Enlaces bidireccionales de trazabilidad entre requisitos, decisiones y evolución de las arquitecturas a lo largo de sucesivas iteraciones.
-      \item Generación automática de documentación de arquitectura en PDF.
-    \end{itemize}
-  \item \textbf{SAW (Software Architecture Warehouse - Nowak, Pautasso):} Formato Wiki colaborativo para captura de decisiones en arquitecturas SOA/Cloud con búsqueda facetada por tags y modelos fuzzy de consenso.
-  \item \textbf{ADvISE y CoCoADvISE:} Utilizan el método **QOC (\emph{Question-Option-Criteria})** para representar el espacio del problema mediante preguntas, opciones de diseño evaluadas frente a criterios de calidad (RNF) y dependencias entre opciones.
-  \item \textbf{ADMentor (Olaf Zimmermann et al.):} Extensión sobre Enterprise Architect que asiste a los ingenieros en el modelado de decisiones para arquitecturas Cloud en colaboración con grandes corporaciones como ABB.
+  \item \textbf{RAT (\emph{Rationale Architecture Tool}):} Prototipo temprano centrado en estructurar la argumentación y las justificaciones detrás de las decisiones arquitectónicas.
+  \item \textbf{Archium:} Herramienta de modelado basada en extensión de lenguaje que unifica decisiones y elementos arquitectónicos, destacando por emitir \textbf{avisos automáticos sobre decisiones incompatibles}.
+  \item \textbf{PAKME (2006):} Herramienta web de Babar et al. basada en Tyree y Akerman con atributos de calidad, patrones y escenarios (detallada en la Sección~\ref{sec:caracterizacion-decisiones}).
+  \item \textbf{AREL y eAREL (\emph{Architecture Rationale and Element Linkage}):} Herramienta de modelado UML que permite incrustar decisiones de diseño directamente dentro de los diagramas de clases, soportando dependencias explícitas e histórico de decisiones.
+  \item \textbf{SEURAT (\emph{Software Engineering Using RATionale}):} Entorno integrado en IDE (Eclipse) para capturar y verificar la coherencia del \emph{rationale} directamente junto al código fuente.
+  \item \textbf{The Knowledge Architect (KA):} \emph{Plug-in} para Microsoft Word que permite etiquetar decisiones de diseño y enlazarlas semánticamente con otros elementos del documento arquitectónico (requisitos, tablas o diagramas) sin obligar al arquitecto a abandonar su procesador de textos habitual.
+  \item \textbf{EAGLE:} Plataforma web orientada a la compartición de conocimiento arquitectónico construida sobre la suite colaborativa \emph{Hipergate}; incorpora gestión de usuarios y canales \textbf{RSS} para notificar cambios.
+  \item \textbf{AdWiki / ADkWik:} Herramienta web de estilo wiki similar a EAGLE, especialmente reconocida por su amplio catálogo con \textbf{más de 400 decisiones reutilizables en arquitecturas SOA} (\emph{Service-Oriented Architecture}).
+\end{itemize}
+
+\subsection{Caso de Referencia: ADDSS (2006--2011)}
+
+Desarrollada en la Universidad Rey Juan Carlos (Capilla et al.), \textbf{ADDSS} (\emph{Architecture Design Decision Support System}) nació en la primera generación y evolucionó hasta la tercera (\texttt{ADDSS 2.0} y \texttt{ADDSS 2.1*}) convirtiéndose en uno de los referentes académicos más completos. Sus características principales son:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Captura conjunta y soporte de vistas:} enlaza cada decisión con sus arquitecturas y organiza la documentación según vistas arquitectónicas estándar (\texttt{STATIC}, \texttt{DEPLOYMENT}, \texttt{USE CASES}, \texttt{DEVELOPMENT}, \texttt{PHYSICAL}, \texttt{LOGICAL} y \texttt{PROCESS}).
+  \item \textbf{Sin editor UML integrado:} \emph{no permite modelado UML directo}; el arquitecto diseña sus diagramas en su herramienta preferida, sube las imágenes a la web de ADDSS y establece sobre ellas los enlaces de trazabilidad.
+  \item \textbf{Caracterización flexible:} permite configurar atributos \textbf{obligatorios y opcionales}, además de clasificar cada decisión por \textbf{categoría y estatus}.
+  \item \textbf{Trazabilidad completa:} soporta tanto dependencias internas (entre decisiones) como trazabilidad externa entre requisitos, decisiones y arquitecturas.
+  \item \textbf{Evolución por iteraciones:} permite visualizar cómo evoluciona la arquitectura versión tras versión conforme se añaden o revisan decisiones.
+  \item \textbf{Colaboración y documentación:} las versiones avanzadas incorporan sindicación \textbf{RSS} y \textbf{chat} para trabajo en equipo, así como generación \textbf{automática de documentación en PDF}.
+\end{itemize}
+
+\subsection{Tercera Generación: Colaboración, Consenso y Método QOC}
+
+La tercera generación puso el foco en equipos distribuidos (herramientas marcadas con asterisco \texttt{*} en la Figura~\ref{fig:herramientas-generaciones}), incluyendo prototipos como \textbf{ADDM*} (\emph{Architecture Design Decision Management}), \textbf{Decision Architect*} (evolución colaborativa derivada de \emph{Knowledge Architect}) y \textbf{RGT*} (que aplica la técnica psicológica de rejilla de repertorio, \emph{Repertory Grid Technique}, para elicitar criterios de decisión en grupo). Destacan especialmente tres familias de herramientas:
+
+\subsubsection{SAW (\emph{Software Architecture Warehouse} -- Nowak y Pautasso)}
+Plataforma en formato \textbf{Wiki} orientada a capturar, gestionar, compartir y analizar conocimiento arquitectónico en sistemas distribuidos y Cloud/SOA:
+\begin{itemize}[leftmargin=1.5em]
+  \item Ofrece búsqueda por texto completo y navegación facetada mediante etiquetas (\emph{tags}).
+  \item Modela relaciones explícitas entre decisiones: \texttt{Implies} (implica), \texttt{Contradicts} (contradice) e \texttt{Influences} (influye).
+  \item Gestiona la toma de decisiones colaborativa mediante un mecanismo de \textbf{votación} (\texttt{Positive}, \texttt{Negative}, \texttt{Open}, \texttt{Revoke}) combinado con un \textbf{modelo \emph{fuzzy} (de lógica difusa) de decisión}.
+\end{itemize}
+
+\begin{intuicion}{¿Qué significa un modelo \emph{fuzzy} de consenso?}
+En una votación rígida tradicional («sí» o «no»), un arquitecto que duda ligeramente y otro que rechaza rotundamente una tecnología emiten el mismo voto negativo. La \textbf{lógica difusa (\emph{fuzzy logic})} permite expresar grados intermedios de acuerdo, preferencia e incertidumbre (por ejemplo, «70\,\% favorable pero con riesgo medio en seguridad») y combinarlos matemáticamente para medir el grado real de consenso del equipo y detectar qué decisiones necesitan más debate antes de aprobarse.
+\end{intuicion}
+
+\subsubsection{ADvISE, VbMF, CoCoADvISE y el Método QOC}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{ADvISE (\emph{Architectural Design Decision Support Framework}):} Captura y representa decisiones reutilizables mediante el método \textbf{QOC (\emph{Question--Option--Criteria})}. Permite modelar decisiones con cierto grado de \textbf{incertidumbre} y \textbf{generar automáticamente nuevas preguntas de diseño} derivadas de las decisiones ya tomadas.
+  \item \textbf{VbMF (\emph{View-based Modeling Framework}):} Se integra junto con ADvISE para proporcionar una vista arquitectónica de \textbf{Componentes y Conectores (C\&C)} y mantener enlaces explícitos entre dicha vista y las decisiones.
+  \item \textbf{CoCoADvISE (\emph{Constrainable Collaborative ADvISE}):} Extiende ADvISE con soporte \textbf{semiautomático y colaborativo} entre múltiples usuarios, enriqueciendo el modelo QOC con restricciones y dependencias formales entre opciones y decisiones.
+\end{itemize}
+
+\begin{ejemplo}{Cómo funciona el método QOC (\emph{Question--Option--Criteria})}
+El método \textbf{QOC} descompone el razonamiento arquitectónico en tres elementos visuales: una \textbf{Pregunta} (\emph{Question}) que formula el problema, varias \textbf{Opciones} (\emph{Options}) que proponen soluciones y los \textbf{Criterios} (\emph{Criteria}) o atributos de calidad frente a los cuales cada opción se evalúa positiva (\texttt{+}) o negativamente (\texttt{-}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Question (Q1):} ¿Qué mecanismo usar para notificar un pedido confirmado al servicio de facturación?
+  \item \textbf{Option 1 (HTTP/REST síncrono):} \texttt{+} Baja complejidad operativa; \texttt{-} Alta dependencia temporal (si facturación cae, el pedido falla).
+  \item \textbf{Option 2 (Cola de mensajes asíncrona, p. ej. RabbitMQ):} \texttt{+} Alta resiliencia ante picos y caídas; \texttt{-} Mayor complejidad operativa y consistencia eventual.
+  \item \textbf{Criteria evaluados:} \emph{Resiliencia ante fallos} (prioritario), \emph{Simplicidad de despliegue} y \emph{Latencia percibida por el usuario}.
+\end{itemize}
+\end{ejemplo}
+
+\subsubsection{ADMentor (Olaf Zimmermann et al.)}
+\textbf{ADMentor} es una extensión ejecutada sobre \textbf{Enterprise Architect (EA)} —una de las herramientas comerciales CASE (\emph{Computer-Aided Software Engineering}) de modelado UML más difundidas en grandes empresas—, validada en entornos industriales reales como la multinacional de ingeniería \textbf{ABB}. Sus capacidades clave son:
+\begin{itemize}[leftmargin=1.5em]
+  \item Enlace directo entre decisiones y \textbf{patrones de diseño}, soporte de \textbf{texto enriquecido}, enlaces web y paneles de \textbf{analíticas} sobre el avance de las decisiones.
+  \item \textbf{Separación explícita entre dos espacios:}
+  \begin{enumerate}[leftmargin=1.2em]
+    \item \textbf{Espacio del Problema (\emph{Problem Space}):} utiliza el método \textbf{QOC} para modelar preguntas recurrentes, opciones reutilizables y criterios de evaluación (conocimiento genérico reutilizable).
+    \item \textbf{Interfaz con el Espacio de la Solución (\emph{Solution Space}):} instancia esas decisiones en un proyecto concreto, registrando el estado operativo de cada opción y cuestión mediante estados explícitos: \texttt{Chosen} (elegida), \texttt{Neglected} (descartada), \texttt{Eligible} (elegible/pendiente) y \texttt{Solved} (problema resuelto).
+  \end{enumerate}
 \end{itemize}
 
 % ==============================================================================
-% SECCIÓN 5: EL FORMATO MADR
+% SECCIÓN 5: EL FORMATO MADR Y FLUJO PROFESIONAL EN GIT
 % ==============================================================================
-\section{El Estándar Industrial MADR (Markdown Architectural Decision Records)}
+\section{El Estándar Industrial MADR y la Práctica \emph{Docs-as-Code}}
 \label{sec:formato-madr}
 
-En el desarrollo de software moderno con metodologías ágiles y DevOps, la documentación pesada fuera de los repositorios tiende a desactualizarse rápidamente. La industria ha convergido de forma unánime hacia los **Architecture Decision Records (ADR)** versionados en Git junto al código, siendo el formato **MADR** (\emph{Markdown Architectural Decision Records}) el estándar más adoptado.
+En la ingeniería del software contemporánea (metodologías ágiles y DevOps), cualquier documentación alojada en wikis externas o ficheros Word tiende a quedar desactualizada en cuestión de semanas. Por ello, la industria ha convergido hacia los \textbf{Architecture Decision Records (ADR)} almacenados en el propio repositorio Git junto al código fuente. Dentro de los formatos disponibles, \textbf{MADR} (\emph{Markdown Architectural Decision Records}, disponible libremente en \url{https://adr.github.io/madr/}) es el estándar de facto: utiliza ficheros \texttt{.md} en texto plano, permite enlazar decisiones por su identificador único, deja campos opcionales para adaptarse a cada proyecto y se integra de forma natural con GitHub y GitLab.
 
-\subsection{Estructura Oficial de una Plantilla MADR}
+\subsection{Estructura Oficial de MADR (v2.x frente a v3.0+)}
 
-\begin{lstlisting}[language=bash, caption={Estructura formal de una plantilla MADR v3.0}]
-# [Identificador y Titulo: Solucion y Problema resuelto]
+Conviene distinguir una evolución sintáctica importante entre las versiones de la plantilla:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{MADR v2.x} (habitual en ejemplos clásicos y diapositivas): declara los metadatos al principio mediante una lista con viñetas (\texttt{* Status:}, \texttt{* Date:}, \texttt{* Deciders:}).
+  \item \textbf{MADR v3.0+} (versión vigente): traslada los metadatos a una cabecera \textbf{YAML frontmatter} delimitada por \texttt{---} al inicio del fichero (\texttt{status:}, \texttt{date:}, \texttt{decision-makers:}, \texttt{consulted:}, \texttt{informed:}), facilitando que herramientas automáticas generen índices y portales web.
+\end{itemize}
 
-* Status: [proposed | rejected | accepted | deprecated | superseded by ADR-0005]
-* Date: [YYYY-MM-DD]
-* Deciders: [Lista de arquitectos / ingenieros participantes]
+A continuación se presenta la estructura formal de una plantilla \textbf{MADR v3.0+}, prestando especial atención al uso obligatorio de la palabra \textbf{\texttt{because}} (que impide afirmaciones sin justificación), al concepto de \textbf{criterio eliminatorio (\texttt{k.o. criterion})}, a la resolución de \textbf{fuerzas arquitectónicas (\texttt{force})} y a la inclusión de argumentos \textbf{\texttt{Good}}, \textbf{\texttt{Neutral}} y \textbf{\texttt{Bad}}:
+
+\begin{lstlisting}[language=markdown, caption={Estructura formal de una plantilla MADR v3.0+ con cabecera YAML frontmatter}]
+---
+status: proposed | rejected | accepted | deprecated | superseded by ADR-0005
+date: YYYY-MM-DD
+decision-makers: [Arquitecto Principal, Líder Técnico]
+consulted: [Equipo de Seguridad, Administradores de BBDD]
+informed: [Equipo de Producto, QA]
+---
+
+# [ID y Título corto: representativo del problema resuelto y la solución]
 
 ## Context and Problem Statement
-[Descripcion concisa del contexto del sistema y el problema tecnico o funcional que exige tomar una decision]
+
+[Descripción concisa del contexto del sistema y del problema técnico o funcional que exige tomar una decisión.]
 
 ## Decision Drivers
-* [RF-01 o Atributo de Calidad: p. ej., Latencia < 50ms bajo 10.000 req/s]
-* [Coste de infraestructura mensual acotado a 500$]
-* [Cumplimiento estricto con la normativa de privacidad GDPR]
+
+* [RF o Atributo de Calidad 1: p. ej., Latencia p95 < 50 ms bajo 10.000 req/s]
+* [Restricción 2: coste mensual de infraestructura acotado a 500 EUR]
+* [Restricción 3: cumplimiento estricto de residencia de datos GDPR en la UE]
 
 ## Considered Options
-* [Opcion 1: Nombre de la tecnologia, estilo o patron]
-* [Opcion 2: Alternativa tecnologica 2]
-* [Opcion 3: Alternativa tecnologica 3]
+
+* [Opción 1: nombre claro y suficientemente detallado de la alternativa 1]
+* [Opción 2: nombre claro y suficientemente detallado de la alternativa 2]
+* [Opción 3: nombre claro y suficientemente detallado de la alternativa 3]
 
 ## Decision Outcome
-Chosen option: "[Opcion 1]", because [justificacion concluyente que resuelve las fuerzas de los decision drivers y supera a las demas alternativas].
 
-### Positive Consequences
-* [Consecuencia positiva 1 en el contexto del proyecto]
-* [Consecuencia positiva 2]
+Chosen option: "[Opción 1]", because [justificación concluyente; p. ej., única opción que cumple el criterio eliminatorio (k.o. criterion) del driver 3 o que resuelve mejor la fuerza (force) principal frente al resto].
 
-### Negative Consequences
-* [Compromiso / Desventaja asumida (Trade-off)]
-* [Riesgo tecnico o coste operativo derivado]
+### Consequences
+
+* Good, because [consecuencia positiva contextualizada en el proyecto]
+* Bad, because [compromiso, coste operativo o riesgo asumido (trade-off)]
 
 ## Pros and Cons of the Options
 
-### [Opcion 1]
-* Good, because [argumento positivo contextualizado]
-* Bad, because [argumento negativo contextualizado]
+### [Opción 1]
 
-### [Opcion 2]
-* Good, because [argumento positivo contextualizado]
-* Bad, because [argumento negativo contextualizado]
+* Good, because [argumento positivo específico del contexto del problema]
+* Neutral, because [efecto relevante pero ni positivo ni negativo en este contexto]
+* Bad, because [argumento negativo específico del contexto del problema]
+
+### [Opción 2]
+
+* Good, because [argumento positivo específico del contexto del problema]
+* Neutral, because [aspecto neutro a tener en cuenta]
+* Bad, because [argumento negativo específico del contexto del problema]
 \end{lstlisting}
 
-\subsection{Errores Clave a Evitar en MADR (Examen y Práctica Profesional)}
+\subsection{Flujo Profesional de ADRs en Git (\emph{Docs-as-Code}) y Gobernanza Ligera}
 
-En exámenes universitarios y revisiones de diseño en empresas, los ingenieros noveles suelen cometer errores graves al rellenar plantillas MADR:
-
-\begin{antipatron}{Errores Críticos en el Uso de MADR}
+En empresas de ingeniería de software de primer nivel, los ADRs no son simples apuntes aislados, sino piezas integradas en el ciclo de desarrollo diario:
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Reutilizar requisitos funcionales como \emph{Decision Drivers} indiscriminadamente:} Los requisitos de dominio y negocio deben usarse con precisión; un requisito solo debe ser el motor de la decisión que directamente lo satisface.
-  \item \textbf{Proponer opciones consideradas absurdas o inconexas:} Si el problema es elegir un mecanismo de comunicación asíncrona entre microservicios, no tiene sentido poner como opciones: \emph{1. RabbitMQ, 2. Estilo por Capas, 3. Singleton}. Las alternativas deben pertenecer al mismo nivel de abstracción y espacio de la solución.
-  \item \textbf{Argumentos genéricos vacíos de contexto:}
-    \begin{itemize}
-      \item \textcolor{alertred}{\textbf{Inaceptable:}} \texttt{Good, because es escalable} (no dice nada).
-      \item \textcolor{alertgreen}{\textbf{Correcto:}} \texttt{Good, because permite escalar horizontalmente los consumidores del topic de pedidos de 2 a 16 réplicas en Kubernetes mediante KEDA durante el Black Friday sin pérdida de mensajes}.
-    \end{itemize}
-  \item \textbf{Omitir las consecuencias negativas:} Toda decisión arquitectónica implica compromisos (\emph{trade-offs}). Un ADR sin desventajas revela que el arquitecto no ha analizado los costes ocultos o la complejidad operativa de su elección.
+  \item \textbf{Ubicación y numeración secuencial:} Todos los registros se alojan dentro del repositorio en una carpeta convencional como \texttt{docs/adr/}, con nombres ordenados cronológicamente (\texttt{0001-usar-api-gateway.md}, \texttt{0002-estrategia-datos-pagos.md}).
+  \item \textbf{Ciclo de vida mediante \emph{Pull Requests} (PR):} Un ingeniero crea una rama con el nuevo fichero en estado \texttt{proposed} y abre una PR. El resto del equipo y los arquitectos senior revisan y desafían el documento en los comentarios de la PR (aplicando el pensamiento crítico Mind 2). Solo tras alcanzar consenso se cambia el estado a \texttt{accepted} y se fusiona en \texttt{main}.
+  \item \textbf{Inmutabilidad y prevención de «debates zombis»:} Si una propuesta es rechazada, \textbf{se fusiona igualmente} con estado \texttt{rejected}. Esto evita los denominados \emph{debates zombis}: que seis meses después un nuevo compañero vuelva a proponer la misma tecnología descartada desconociendo por qué se rechazó. Si una decisión aceptada cambia en el futuro, se conserva intacta y se enlaza como \texttt{superseded by ADR-XXXX}.
+  \item \textbf{Ecosistema de herramientas ligeras:} Existen utilidades de baja fricción para automatizar este flujo, como \texttt{adr-tools} (interfaz de línea de comandos creada por Nat Pryce), \texttt{log4brains} (genera un sitio web estático con buscador y línea temporal a partir de la carpeta \texttt{docs/adr/}) y \textbf{ADR Manager} (\url{https://adr.github.io/adr-manager/#/}), una aplicación web visual que edita archivos MADR directamente conectados a repositorios de GitHub.
+\end{enumerate}
+
+\begin{tradeoff}{RFC / \emph{Design Docs} frente a ADRs: ¿cuándo usar cada uno?}
+En equipos medianos y grandes suelen coexistir dos formatos que se complementan sin solaparse:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{RFC (\emph{Request for Comments}) o \emph{Design Doc}:} Documento extenso (3 a 15 páginas) redactado \emph{antes} de diseñar un subsistema grande o complejo. Incluye diagramas de secuencia, modelos de datos, estimaciones de capacidad y planes de migración paso a paso para alinear a múltiples equipos.
+  \item \textbf{ADR (MADR):} Registro breve (1 a 2 páginas), atómico e inmutable que destila \emph{una única decisión concreta} y su razonamiento esencial. Un RFC grande suele generar entre 2 y 5 ADRs enlazados que sobreviven en Git como historial permanente cuando el RFC queda obsoleto.
+\end{itemize}
+\end{tradeoff}
+
+Además, documentar una decisión en Markdown no garantiza por sí solo que el código futuro la respete. Para evitar la erosión arquitectónica, la ingeniería moderna combina los ADRs con dos prácticas complementarias:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\emph{Architecture Fitness Functions} (Funciones de Aptitud Arquitectónica):} Pruebas automatizadas en el \emph{pipeline} de Integración Continua (CI) que verifican el cumplimiento de las decisiones tomadas. Por ejemplo, si \texttt{ADR-0003} prohíbe que la capa de dominio importe clases de infraestructura, una prueba escrita con \textbf{ArchUnit} (en Java) o \textbf{dependency-cruiser} (en JavaScript/TypeScript) hará fallar la compilación si alguien incumple esa regla.
+  \item \textbf{Gobernanza arquitectónica ligera:} Frente a los comités rígidos y lentos del pasado —los \emph{Architecture Review Boards} (ARB), donde un grupo aislado aprobaba diseños semanas tarde—, las organizaciones ágiles favorecen comunidades de práctica transversales (\emph{Guilds} o \emph{Chapters}) que revisan ADRs de forma asíncrona en PRs con un tiempo de respuesta pactado.
+\end{itemize}
+
+\subsection{Caso de Estudio (Alimentación) y Metodología Previa a MADR}
+
+Para practicar la captura con MADR de forma realista, consideremos el siguiente caso de estudio empresarial:
+
+\begin{ejemplo}{Caso de estudio: migración en una compañía de productos alimenticios}
+Una compañía de distribución de productos alimenticios pretende migrar su sistema actual, basado en una arquitectura \textbf{monolítica}, hacia una arquitectura basada en \textbf{microservicios}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Clientes y acceso actual:} Dispone de clientes de escritorio (PC) y dispositivos móviles que acceden a los datos de la empresa alojados en \textbf{dos bases de datos SQL}:
+  \begin{enumerate}[leftmargin=1.2em]
+    \item \textbf{BBDD de Clientes:} almacena los datos de \emph{clientes} y \emph{pagos}.
+    \item \textbf{BBDD de Pedidos:} almacena el \emph{resto de los datos} operativos.
+  \end{enumerate}
+  \item \textbf{Nuevo acceso externo:} Se pretende sustituir el acceso actual por protocolos \textbf{HTTP/REST} canalizados a través de un componente \textbf{API Gateway} adecuado.
+  \item \textbf{Módulos funcionales:} La arquitectura existente consta de \textbf{6 módulos} clasificados por nivel de criticidad (\textbf{críticos, semicríticos y no críticos}): \emph{Clientes}, \emph{Pedidos}, \emph{Reparto y Rutas}, \emph{Estadísticas}, \emph{Incidencias} y \emph{Pagos}.
+  \item \textbf{Infraestructura:} La nueva arquitectura debe contar con los elementos software adecuados para ejecutar, descubrir y operar los microservicios.
+\end{itemize}
+\end{ejemplo}
+
+Antes de abrir el editor y rellenar una plantilla MADR para un problema de esta envergadura, el arquitecto debe seguir una \textbf{metodología previa en cuatro pasos}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Identificar el problema principal de diseño:} en este caso, el cambio de estilo arquitectónico desde una arquitectura monolítica a una basada en microservicios (MS).
+  \item \textbf{Documentarse rigurosamente sobre el estilo objetivo y sus propiedades:} comprender qué implica realmente una arquitectura de microservicios (modularidad por dominio, naturaleza distribuida, desacoplamiento de clases y funcionalidad, uso de protocolos de Internet).
+  \item \textbf{Buscar estilos comparables o que compartan aspectos comunes:} identificar alternativas auténticamente comparables al mismo nivel de abstracción (por ejemplo, estilo Cliente/Servidor distribuido, Arquitectura Orientada a Servicios clásica -- SOA -- o Monolito Modular).
+  \item \textbf{Descartar estilos ajenos al problema:} sugerir estilos o patrones que no tienen relación ni con el problema planteado ni con las demás opciones conduce inevitablemente a una mala decisión y a una justificación artificial.
+\end{enumerate}
+
+\subsection{Contraejemplo Comentado: Anatomía de un MADR Mal Redactado}
+
+Uno de los aprendizajes más valiosos —tanto en la práctica profesional como en la evaluación universitaria— consiste en analizar un registro MADR defectuoso real aplicado al caso de alimentación anterior, para detectar exactamente qué errores invalidan su utilidad:
+
+\begin{lstlisting}[language=markdown, caption={Contraejemplo de registro MADR mal redactado sobre el caso de alimentación (formato v2.x)}]
+# Selección-Estilo-Arquitectónico
+
+* Status: accepted
+* Date: 2023-10-20
+
+## Context and Problem Statement
+En primer lugar debemos decidir cuál es el estilo arquitectónico más óptimo para realizar el diseño del problema dado.
+
+## Decision Drivers
+* RF01: Cambio de arquitectura.
+
+## Considered Options
+* 0001-1-Estilo-Por-Capas
+* 0001-2-Estilo-REST
+* 0001-3-Estilo-Por-Eventos
+
+## Decision Outcome
+Chosen option: "0001-1-Estilo-Por-Capas", because Permite separar los distintos componentes en capas de una forma óptima y nos permite implementar el resto de los problemas aplicando patrones de diseño.
+
+### Negative Consequences
+* Al cambiar una capa afecta a otras.
+
+## Pros and Cons of the Options
+
+### 0001-1-Estilo-Por-Capas
+Arquitectura la cual separa los componentes de la aplicación en 4 capas (presentación, lógica de negocio, datos y servicio).
+* Good, because Es escalable.
+* Good, because Permite la utilización de patrones de diseño dentro de cada capa.
+* Good, because Permite tener una estructura organizada.
+* Bad, because Una estructura compleja con muchas capas puede dificultar el mantenimiento.
+* Bad, because La comunicación entre capas puede ser compleja.
+
+### 0001-2-Estilo-REST
+Arquitectura basada en que el cliente envíe peticiones al servidor y este le responda con el resultado de la consulta.
+* Good, because El acceso en el sistema pasará a ser por protocolos HTTP/REST.
+* Bad, because El estilo por capas es mejor ya que permite desacoplar unos módulos de otros.
+
+### 0001-3-Estilo-Por-Eventos
+Arquitectura que permite detectar eventos (consulta o pago) y actuar en consecuencia.
+* Good, because Es una arquitectura muy eficiente y escalable.
+* Good, because Proporciona respuestas a eventos a tiempo real.
+* Bad, because Es compleja de implementar.
+* Bad, because Requiere un diseño cuidadoso de los eventos.
+\end{lstlisting}
+
+\begin{antipatron}{Diagnóstico de los seis errores críticos del contraejemplo}
+El registro anterior comete seis fallos graves que lo hacen inaceptable en ingeniería del software:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Contexto vacío y genérico:} «decidir cuál es el estilo más óptimo para el problema dado» no menciona la migración desde un monolito, ni las dos BBDD SQL, ni los seis módulos de criticidad dispar, ni los clientes móviles.
+  \item \textbf{\emph{Decision Driver} tautológico:} \texttt{RF01: Cambio de arquitectura} no es una fuerza ni un requisito medible; falta concretar escalabilidad independiente por módulo, aislamiento de fallos, despliegue autónomo o protocolos HTTP/REST.
+  \item \textbf{Opciones fuera de lugar (sin sentido en el problema):} Tanto \texttt{0001-1-Estilo-Por-Capas} (que perpetúa el monolito existente) como \texttt{0001-3-Estilo-Por-Eventos} (que no responde por sí solo a la arquitectura de servicios con consultas síncronas solicitada) no son alternativas comparables para decidir el estilo distribuido principal.
+  \item \textbf{Descripción técnicamente imprecisa de REST:} definir REST como «el cliente envía peticiones al servidor y este le responde» confunde REST con el estilo general Cliente/Servidor, omitiendo sus restricciones reales (recursos identificados por URI, interfaz uniforme, comunicación sin estado).
+  \item \textbf{Justificación circular y trivial:} afirmar que se elige Capas porque «separa de forma óptima» y «permite usar patrones de diseño» es un argumento vacío (los patrones de diseño pueden aplicarse en cualquier estilo arquitectónico).
+  \item \textbf{Pros y Contras de libro de texto:} frases como «Es escalable» o «Es compleja de implementar» no aportan evidencia contextualizada ni comparan el impacto sobre los seis módulos del dominio alimentario.
 \end{enumerate}
 \end{antipatron}
 
+\subsection{Reglas Estrictas y Contraejemplos Sutiles en MADR}
+
+Incluso cuando se evita el desastre obvio del contraejemplo anterior, existen tres reglas estrictas que marcan la diferencia entre un ADR mediocre y uno de calidad profesional:
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Regla de uso único de requisitos como \emph{Decision Drivers}:} \textbf{Los requisitos funcionales y de dominio solo pueden utilizarse una vez como \emph{decision drivers}}. Si un mismo requisito funcional se repite indiscriminadamente en cinco ADRs distintos, se destruye la trazabilidad clara y resulta imposible saber qué decisión satisface realmente ese requisito.
+  \item \textbf{Describir alternativas relacionadas y con suficiente detalle (\emph{Considered Options}):} No basta con soltar el nombre de dos patrones de diseño sin explicar cómo se aplicarían al problema. Por ejemplo, listar únicamente:
+  \begin{quote}
+    \texttt{* 0008-1-Chain of Responsibility}\\
+    \texttt{* 0008-2-State Pattern}
+  \end{quote}
+  es incorrecto porque \textbf{las opciones no están detalladas} ni se justifica qué problema común de flujo o ciclo de vida pretenden resolver en el sistema.
+  \item \textbf{Evitar argumentos «técnicos de manual» descontextualizados (contraejemplo sutil):} A veces un ingeniero redacta consecuencias que \emph{parecen} muy técnicas y bien escritas, pero siguen estando mal porque son definiciones genéricas sacadas de un libro de patrones y no mencionan el problema real. Observa el siguiente ejemplo defectuoso sobre \texttt{0008-1-Chain of Responsibility}:
+  \begin{itemize}[leftmargin=1.2em]
+    \item \textcolor{alertred}{\textbf{Incorrecto (genérico de libro):}} \texttt{Good, because} «impone una validación secuencial e impide saltarse pasos»; \texttt{Good, because} «cada fase queda encapsulada, permitiendo pruebas independientes y evolución más sencilla»; \texttt{Bad, because} «depurar fallos puede requerir inspeccionar múltiples manejadores (\emph{handlers})»; \texttt{Bad, because} «el orden de procesamiento es implícito, por lo que entender o modificar la secuencia exige revisar toda la cadena». \emph{¿Por qué está mal?} Porque estas cuatro frases son ciertas para \textbf{cualquier} aplicación del patrón en la historia de la informática y no dicen nada sobre el dominio concreto del sistema.
+    \item \textcolor{alertgreen}{\textbf{Correcto (contextualizado al problema):}} \texttt{Good, because} «encapsula las tres validaciones obligatorias del alta de pedido alimentario (comprobación de \emph{stock}, verificación de límite de crédito y cálculo de ruta refrigerada), permitiendo probar y actualizar las reglas de crédito de forma independiente cuando cambien las tarifas bancarias»; \texttt{Bad, because} «si un pedido queda bloqueado durante un pico de reparto, el equipo de incidencias deberá trazar qué eslabón exacto de la cadena rechazó la operación, aumentando el tiempo medio de diagnóstico».
+  \end{itemize}
+\end{enumerate}
+
 % ==============================================================================
-% SECCIÓN 6: REFLECTION Y EL MODELO MIND1/MIND2
+% SECCIÓN 6: REFLECTION, MODELO MIND 1 / MIND 2 Y BARRERAS DE ADOPCIÓN
 % ==============================================================================
-\section{Pensamiento Crítico y Reflexión en la Arquitectura: Modelo Mind 1 / Mind 2}
+\section{Pensamiento Crítico, Reflexión y Modelo Mind 1 / Mind 2}
 \label{sec:reflection-mind}
 
-La toma de decisiones de diseño está frecuentemente contaminada por \textbf{sesgos cognitivos}:
-\begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Sesgo de la Ley del Instrumento de Maslow:} \emph{<<Si tu única herramienta es un martillo, todos los problemas te parecerán clavos>>} (e.g., el desarrollador que insiste en usar siempre microservicios o el patrón Mediator para cualquier aplicación sencilla).
-  \item \textbf{Sesgo de Novedad (\emph{Hype-Driven Development}):} Elegir la última librería o tecnología de moda aparecida en Twitter/GitHub sin analizar si encaja con las restricciones reales del problema.
-\end{itemize}
+\subsection{La Reflexión Crítica y los Sesgos Cognitivos en Arquitectura}
 
-Para neutralizar estos sesgos, la disciplina incorpora el **pensamiento reflectivo y crítico** mediante el modelo **Mind 1 / Mind 2** (inspirado en la teoría de procesos duales del premio Nobel Daniel Kahneman):
+Tomar decisiones de diseño arquitectónico es una actividad humana profundamente expuesta a \textbf{sesgos cognitivos}: atajos mentales inconscientes que nos llevan a elegir soluciones cómodas o de moda en lugar de soluciones técnicamente fundamentadas. Por ejemplo, el \textbf{patrón \emph{Mediator}} es un patrón de diseño comportamental que centraliza la comunicación entre objetos para reducir sus dependencias directas; sin embargo, afirmar por inercia «siempre es mejor usar el patrón \emph{Mediator} para estos problemas» constituye una decisión sesgada que ignora si el contexto real requiere realmente un mediador o si introducirá un cuello de botella innecesario.
+
+La Tabla~\ref{tab:sesgos-cognitivos} cataloga los ocho sesgos cognitivos más frecuentes en el diseño de software profesional y cómo neutralizarlos.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.8cm} X}
+\toprule
+\textbf{Sesgo cognitivo} & \textbf{Manifestación típica en arquitectura} & \textbf{Antídoto profesional} \\
+\midrule
+\textbf{Ley del Instrumento de Maslow} & «Si tu única herramienta es un martillo, todo parece un clavo» (usar siempre microservicios o el patrón \emph{Mediator}). & Exigir al menos 2--3 alternativas genuinamente distintas en cada ADR. \\
+\addlinespace
+\textbf{\emph{Hype-Driven Development}} & Elegir la tecnología más viral del momento sin evaluar madurez ni encaje real. & Contrastar la madurez operativa y el coste de soporte a 3--5 años. \\
+\addlinespace
+\textbf{Sesgo de Confirmación} & Buscar solo artículos o \emph{benchmarks} que confirmen la opción elegida de antemano. & Asignar a un revisor el rol explícito de buscar argumentos en contra. \\
+\addlinespace
+\textbf{Efecto Anclaje (\emph{Anchoring})} & Quedar atrapado en la primera idea propuesta o en la estructura heredada. & Plantear soluciones independientes en paralelo antes de debatir en grupo. \\
+\addlinespace
+\textbf{Coste Hundido (\emph{Sunk Cost})} & Mantener una arquitectura fallida solo porque «ya invertimos seis meses en ella». & Evaluar decisiones mirando únicamente costes y beneficios futuros. \\
+\addlinespace
+\textbf{Síndrome NIH (\emph{Not Invented Here})} & Reinventar internamente un \emph{broker}, ORM o framework en vez de usar estándares probados. & Justificar por escrito qué ventaja competitiva real aporta construirlo propio. \\
+\addlinespace
+\textbf{\emph{Resume-Driven Development} (RDD)} & Introducir tecnologías complejas (p. ej., Kafka o malla de servicios) para engordar el currículum. & Vincular cada pieza de complejidad añadida a un \emph{Decision Driver} medible. \\
+\addlinespace
+\textbf{HiPPO y \emph{Groupthink}} & Aceptar sin debate la opinión del directivo mejor pagado (\emph{Highest Paid Person's Opinion}) o del consenso prematuro. & Revisiones escritas y asíncronas de ADRs donde mandan los datos, no el cargo. \\
+\bottomrule
+\end{tabularx}
+\caption{Catálogo práctico de sesgos cognitivos en la toma de decisiones arquitectónicas.}
+\label{tab:sesgos-cognitivos}
+\end{table}
+
+Para contrarrestar estos sesgos, la disciplina incorpora la \textbf{reflexión crítica (\emph{Reflection})}: detenerse de forma deliberada \emph{antes} de consolidar una decisión, asegurarse de contar con toda la información del contexto disponible, comprobar que las alternativas propuestas son \textbf{coherentes y guardan relación entre sí y con el problema} (evitando mezclar patrones inconexos), y responder explícitamente a \textbf{cuatro preguntas fundamentales}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \emph{¿Por qué hemos tomado una decisión?}
+  \item \emph{¿Es una decisión buena, mala o adecuada?}
+  \item \emph{¿En qué nos hemos basado para tomarla?}
+  \item \emph{¿Cuál es el contexto del problema que puede afectar a nuestra decisión?}
+\end{enumerate}
+
+\subsection{El Modelo Mind 1 / Mind 2 de Antony Tang y Hans van Vliet}
+
+Inspirándose en la teoría de procesos duales de la psicología cognitiva (popularizada por el premio Nobel Daniel Kahneman), los investigadores \textbf{Antony Tang y Hans van Vliet} formalizaron el modelo \textbf{Mind 1 / Mind 2} para el diseño arquitectónico. Además de su dimensión cognitiva individual, este modelo tiene una poderosa \textbf{dimensión social}: las personas que toman y construyen las decisiones (\textbf{Mind 1}) son desafiadas y puestas en duda metódicamente por otras personas (\textbf{Mind 2}) para elevar la calidad técnica del resultado.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  m1/.style={rectangle, draw=primary, fill=primary!15, thick, rounded corners=2mm, minimum width=4cm, minimum height=0.9cm, align=center},
-  m2/.style={rectangle, draw=alertred, fill=alertred!15, thick, rounded corners=2mm, minimum width=4cm, minimum height=0.9cm, align=center},
-  arrow/.style={-{Stealth[scale=1.1]}, line width=1.2pt}
+  m1/.style={rectangle, draw=primary, fill=primary!13, thick, rounded corners=2mm, text width=4.45cm, minimum height=1.05cm, align=center},
+  m2/.style={rectangle, draw=alertred, fill=alertred!12, thick, rounded corners=2mm, text width=4.45cm, minimum height=1.05cm, align=center},
+  bus/.style={{Stealth[scale=1.2]}-{Stealth[scale=1.2]}, line width=2.4pt, color=secondary},
+  branch/.style={{Stealth[scale=1.0]}-{Stealth[scale=1.0]}, line width=1.15pt, color=secondary}
 ]
-  % Columna Mind 1
-  \node at (-3, 3.2) {\large\textbf{\textcolor{primary}{Mind 1: Razonamiento}}};
-  \node[m1] (m1_1) at (-3, 2.2) {\scriptsize 1. Identificar Contexto y Req.};
-  \node[m1] (m1_2) at (-3, 0.8) {\scriptsize 2. Estructurar Problema};
-  \node[m1] (m1_3) at (-3, -0.6) {\scriptsize 3. Plantear Alternativas};
-  \node[m1] (m1_4) at (-3, -2) {\scriptsize 4. Seleccionar Solución};
+  % Cabeceras
+  \node[align=center] at (-4.3, 3.65) {\normalsize\textbf{\textcolor{primary}{Mind 1: Razonamiento de Diseño}}\\[-1pt]\scriptsize (Quien propone y decide)};
+  \node[align=center] at (4.3, 3.65) {\normalsize\textbf{\textcolor{alertred}{Mind 2: Pensamiento Reflexivo}}\\[-1pt]\scriptsize (Quien desafía y valida)};
+  \node[rectangle, draw=secondary, fill=secondary!12, rounded corners=1.5mm, inner sep=3.5pt, align=center] at (0, 3.65) {\scriptsize\textbf{\textcolor{secondary}{Bus Iterativo}}\\[-1pt]\tiny Co-evolución y Desafío};
 
-  \draw[arrow, color=primary] (m1_1) -- (m1_2);
-  \draw[arrow, color=primary] (m1_2) -- (m1_3);
-  \draw[arrow, color=primary] (m1_3) -- (m1_4);
+  % Columna Mind 1
+  \node[m1] (m1_1) at (-4.3, 2.35) {\scriptsize \textbf{1. Identificar contexto y req.}\\ \tiny Contexto, factores, RF y RNF};
+  \node[m1] (m1_2) at (-4.3, 0.78) {\scriptsize \textbf{2. Formular problemas de diseño}\\ \tiny Estructurar retos principales};
+  \node[m1] (m1_3) at (-4.3, -0.78) {\scriptsize \textbf{3. Plantear soluciones y altern.}\\ \tiny Pueden surgir nuevos problemas};
+  \node[m1] (m1_4) at (-4.3, -2.35) {\scriptsize \textbf{4. Seleccionar una solución}\\ \tiny Elección lógica tras evaluar};
 
   % Columna Mind 2
-  \node at (3, 3.2) {\large\textbf{\textcolor{alertred}{Mind 2: Desafío Crítico}}};
-  \node[m2] (m2_1) at (3, 2.2) {\scriptsize ¿Contexto completo y preciso?};
-  \node[m2] (m2_2) at (3, 0.8) {\scriptsize ¿Problema bien articulado?};
-  \node[m2] (m2_3) at (3, -0.6) {\scriptsize ¿Alternativas viables y reales?};
-  \node[m2] (m2_4) at (3, -2) {\scriptsize ¿Pros/cons y riesgos evaluados?};
+  \node[m2] (m2_1) at (4.3, 2.35) {\scriptsize \textbf{Reflexión sobre contexto/req.}\\ \tiny ¿Completos, relevantes y precisos?};
+  \node[m2] (m2_2) at (4.3, 0.78) {\scriptsize \textbf{Reflexión sobre problemas}\\ \tiny ¿Están bien articulados?};
+  \node[m2] (m2_3) at (4.3, -0.78) {\scriptsize \textbf{Reflexión sobre soluciones}\\ \tiny ¿Alternativas y vínculo con req.?};
+  \node[m2] (m2_4) at (4.3, -2.35) {\scriptsize \textbf{Reflexión sobre decisiones}\\ \tiny ¿Validez, pros/cons y riesgos?};
 
-  % Desafíos horizontales
-  \draw[{Stealth}-{Stealth}, thick, color=secondary] (m1_1) -- node[above] {\scriptsize Desafía} (m2_1);
-  \draw[{Stealth}-{Stealth}, thick, color=secondary] (m1_2) -- node[above] {\scriptsize Desafía} (m2_2);
-  \draw[{Stealth}-{Stealth}, thick, color=secondary] (m1_3) -- node[above] {\scriptsize Desafía} (m2_3);
-  \draw[{Stealth}-{Stealth}, thick, color=secondary] (m1_4) -- node[above] {\scriptsize Desafía} (m2_4);
+  % Bus central bidireccional iterativo
+  \draw[bus] (0, 2.95) -- (0, -2.95);
+
+  % Ramas bidireccionales al bus central con nodos de unión
+  \draw[branch] (m1_1.east) -- (0, 2.35) -- (m2_1.west);
+  \draw[branch] (m1_2.east) -- (0, 0.78) -- (m2_2.west);
+  \draw[branch] (m1_3.east) -- (0, -0.78) -- (m2_3.west);
+  \draw[branch] (m1_4.east) -- (0, -2.35) -- (m2_4.west);
+  \foreach \y in {2.35, 0.78, -0.78, -2.35} {
+    \fill[secondary] (0, \y) circle (2.2pt);
+  }
+
+  % Etiqueta inferior explicativa del bus
+  \node[below, align=center] at (0, -3.15) {\scriptsize \textcolor{secondary}{El diseño no es una cascada lineal: cualquier actividad puede iterar hacia atrás a través del bus central.}};
 \end{tikzpicture}
-\caption{El modelo de pensamiento crítico Mind 1 / Mind 2 en el diseño arquitectónico.}
+\caption{Modelo iterativo Mind 1 / Mind 2 de Tang y van Vliet con bus bidireccional de co-evolución y desafío crítico.}
 \label{fig:mind1-mind2}
 \end{figure}
 
-\begin{definicion}{Roles en el Modelo Mind 1 / Mind 2}
-\begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Mind 1 (Design Reasoning - El Creador):} Es el ingeniero o equipo que formula el problema, analiza los requisitos, genera alternativas y propone una solución técnica lógica.
-  \item \textbf{Mind 2 (Reflective Thinking - El Abogado del Diablo):} Es el revisor o arquitecto crítico que pone en duda metódica cada asunción de Mind 1:
-    \begin{itemize}
-      \item \emph{¿Se están resolviendo los requisitos correctos?}
-      \item \emph{¿Se descartaron alternativas viables por sesgo personal?}
-      \item \emph{¿Qué pasará si el tráfico se multiplica por 10 o la red se particiona?}
-    \end{itemize}
-\end{itemize}
-\end{definicion}
+A diferencia de un proceso en cascada rígido, la Figura~\ref{fig:mind1-mind2} refleja que el diseño arquitectónico opera sobre un \textbf{bus bidireccional iterativo}: cualquier actividad de Mind 1 puede ser cuestionada por Mind 2 y devolver el proceso a fases anteriores. Sus actividades se estructuran así:
 
-La interacción dialéctica entre Mind 1 y Mind 2 eleva radicalmente la calidad técnica de las decisiones y previene desastres operativos antes de escribir la primera línea de código.
+\subsubsection{Actividades de Mind 1 (Razonamiento Constructivo de Diseño)}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Identificar el contexto relevante y los requisitos:} Recopilar la información del contexto del problema, los factores organizativos o técnicos que condicionan las decisiones y los requisitos funcionales (RF) y no funcionales (RNF).
+  \item \textbf{Formular y estructurar problemas de diseño:} Transformar las necesidades difusas en problemas de diseño principales bien delimitados.
+  \item \textbf{Plantear soluciones y alternativas (co-evolución problema--solución):} Proponer soluciones parciales que resuelvan cada problema de diseño. Un principio crucial de esta fase es la \textbf{co-evolución}: \emph{al tomar decisiones pueden aparecer problemas nuevos} (por ejemplo, elegir microservicios resuelve la escalabilidad independiente, pero crea el nuevo problema de la trazabilidad distribuida y la consistencia transaccional), lo que exige regresar a la fase~2 a través del bus iterativo.
+  \item \textbf{Seleccionar una solución:} Realizar una elección lógica y argumentada tras analizar y comparar las opciones viables.
+\end{enumerate}
+
+\subsubsection{Actividades de Mind 2 (Pensamiento Reflexivo y Desafío Crítico)}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Reflexionar sobre contextos y requisitos:} Cuestionar la información de partida hasta verificar que el contexto y los requisitos son \textbf{completos, relevantes y precisos}.
+  \item \textbf{Reflexionar sobre problemas de diseño:} Evaluar si los problemas están bien formulados y \textbf{desafiar los problemas mal articulados} (por ejemplo, cuando el problema se redacta escondiendo ya una tecnología favorita como solución).
+  \item \textbf{Reflexionar sobre soluciones de diseño:} Someter a escrutinio las opciones planteadas para detectar tres patologías frecuentes: \textbf{soluciones propuestas sin alternativas} reales, \textbf{soluciones aceptadas sin requisitos} que las justifiquen y \textbf{soluciones que no resuelven ningún requisito} del problema.
+  \item \textbf{Reflexionar sobre decisiones de diseño:} Auditar la validez técnica de la opción finalmente escogida, la honestidad de sus pros y contras, los riesgos ocultos y sus implicaciones operativas.
+\end{enumerate}
+
+\subsection{Barreras en la Adopción del Conocimiento Arquitectónico y Conclusiones}
+
+En resumen, capturar las decisiones de diseño permite comprender el \emph{porqué} del proceso de construcción arquitectónica, conocer qué alternativas se exploraron y diagnosticar las causas de decisiones erróneas o subóptimas. No obstante, administrar este conocimiento se vuelve complejo conforme crece el número de decisiones, por lo que debemos \textbf{capturar únicamente aquellas que sean verdaderamente clave}.
+
+En la práctica industrial existen \textbf{cuatro barreras recurrentes} que frenan la adopción de AKM, frente a las cuales la ingeniería del software moderna aplica contramedidas concretas (Tabla~\ref{tab:barreras-akm}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{4.9cm} X}
+\toprule
+\textbf{Barrera de adopción} & \textbf{Causa habitual en las empresas} & \textbf{Cómo superarla en la industria} \\
+\midrule
+\textbf{1. Falta de motivación e incentivos} & Se recompensa entregar funcionalidades rápido, no documentar decisiones. & Integrar la revisión de ADRs en el proceso normal de PR y reconocerla como trabajo de ingeniería de primer nivel. \\
+\addlinespace
+\textbf{2. La utilidad no se percibe} & Mientras el equipo original sigue presente, nadie nota el beneficio a corto plazo. & Usar los ADRs como material oficial de \emph{onboarding}, análisis de incidentes y resolución de debates zombis. \\
+\addlinespace
+\textbf{3. Carencia de herramientas adecuadas} & Plataformas externas lentas y desconectadas del entorno del desarrollador. & Adoptar \emph{Docs-as-Code} con MADR en Git, \texttt{adr-tools}, ADR Manager y portales automáticos (\texttt{log4brains}). \\
+\addlinespace
+\textbf{4. Sobrecarga en la captura} & Plantillas demasiado extensas o intento de registrar decisiones triviales. & Aplicar el umbral \emph{One-Way Door}, plantillas flexibles (MADR) y \emph{Y-Statements} para decisiones menores. \\
+\bottomrule
+\end{tabularx}
+\caption{Las cuatro barreras de adopción del Conocimiento Arquitectónico y estrategias prácticas para superarlas.}
+\label{tab:barreras-akm}
+\end{table}
+
+\subsection{Lecturas Adicionales y Recursos de Referencia}
+
+Para profundizar en las herramientas y prácticas actuales presentadas en este capítulo, se recomiendan los siguientes recursos de referencia directa:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Herramienta ADMentor (OST -- Institute for Software):}\par
+  \url{https://www.ost.ch/en/research-and-consulting-services/computer-science/ifs-institute-for-software-new/cloud-application-lab/architectural-knowledge-management-akm/admentor-tool}
+  \item \textbf{Blog de Olaf Zimmermann (\emph{Architecture Decision Making}):}\par
+  \url{https://ozimmer.ch/practices/2020/04/27/ArchitectureDecisionMaking.html}
+  \item \textbf{Especificación oficial y plantillas MADR:}\par
+  \url{https://adr.github.io/madr/}
+  \item \textbf{ADR Manager (editor web de ADRs conectado a GitHub):}\par
+  \url{https://adr.github.io/adr-manager/#/}
+\end{itemize}
 
 % ==============================================================================
 % SECCIÓN 7: EJERCICIOS RESUELTOS Y CASOS PRÁCTICOS
@@ -515,74 +1025,121 @@ La interacción dialéctica entre Mind 1 y Mind 2 eleva radicalmente la calidad 
 \section{Ejercicios Resueltos y Casos Prácticos de Examen}
 \label{sec:ejercicios-tema3}
 
-\begin{ejercicioresuelto}{Redacción Formal de un Registro MADR para Migración Monolito a Microservicios}
-\textbf{Enunciado:}\\
-Una empresa de distribución alimentaria cuenta con un monolito legado con 6 módulos (\emph{Clientes, Pedidos, Reparto y Rutas, Estadísticas, Incidencias y Pagos}) y dos bases de datos SQL sobrecargadas. Se planea exponer el sistema hacia aplicaciones móviles y colaboradores externos mediante APIs HTTP/REST seguras. Redacte el registro arquitectónico MADR formal que capture la decisión del componente de acceso unificado.
+\begin{ejercicioresuelto}{Redacción Formal de un Registro MADR para Migración a Microservicios}
+\textbf{Enunciado:}
+Una empresa de distribución de productos alimenticios cuenta con un monolito legado compuesto por \textbf{6 módulos} de distinta criticidad (\emph{críticos}: Pagos y Pedidos; \emph{semicríticos}: Clientes y Reparto y Rutas; \emph{no críticos}: Incidencias y Estadísticas) y \textbf{dos bases de datos SQL} sobrecargadas (una BBDD de Clientes que almacena clientes y pagos, y una BBDD de Pedidos para el resto de los datos). Al migrar hacia microservicios y exponer la plataforma a clientes PC, aplicaciones móviles y colaboradores externos mediante APIs HTTP/REST seguras, redacte el registro arquitectónico MADR v3.0+ que capture la decisión del componente de acceso unificado.
 
-\vspace{0.5em}
-\textbf{Solución Razonada:}
+\medskip
+\noindent\textbf{Solución Razonada:}
+Antes de redactar el registro conviene aclarar tres siglas técnicas utilizadas en la solución: \textbf{OAuth2} (estándar de autorización delegada), \textbf{CORS} (\emph{Cross-Origin Resource Sharing}, política de seguridad de navegadores para peticiones entre dominios) y \textbf{SPOF} (\emph{Single Point of Failure}, punto único de fallo cuya caída detiene todo el sistema).
 
-\begin{lstlisting}[language=bash]
-# ADR-001: Implementacion de API Gateway para Acceso a Microservicios
+\begin{lstlisting}[language=markdown]
+---
+status: accepted
+date: 2026-11-09
+decision-makers: [Arquitecto Principal, Equipo de Plataforma]
+consulted: [Equipo de Seguridad, Equipo de Aplicaciones Móviles]
+informed: [Equipos de los 6 módulos de dominio]
+---
 
-* Status: accepted
-* Date: 2026-11-09
-* Deciders: Arquitecto Jefe, Equipo de Plataforma
+# ADR-0001: Implementación de API Gateway para Acceso a Microservicios
 
 ## Context and Problem Statement
-El sistema monolítico actual expone directamente puertos de base de datos a clientes web y de escritorio internos. Con la migración a microservicios y la entrada de apps móviles, se requiere un punto de entrada único que aísle a los clientes de la topología interna de red y centralice la autenticación, limitación de tasa y enrutamiento.
+
+En el sistema monolítico actual, los clientes de escritorio y móviles acceden de forma directa a interfaces acopladas a las dos BBDD SQL (Clientes+Pagos y Pedidos). Al descomponer el monolito en 6 microservicios con distintos niveles de criticidad (críticos, semicríticos y no críticos) y migrar a protocolos HTTP/REST, necesitamos decidir cómo enrutar y proteger el tráfico entrante sin exponer la topología interna de red.
 
 ## Decision Drivers
-* RNF-Seguridad: Centralizar la validación de tokens OAuth2/JWT antes de entrar a la red interna.
-* RNF-Rendimiento: Enrutamiento inverso con latencia añadida inferior a 5 ms.
-* RNF-Mantenibilidad: Evitar que los clientes móviles conozcan las IPs de los 6 microservicios.
+
+* RNF-Seguridad: Centralizar la validación de tokens OAuth2/JWT antes de alcanzar los microservicios críticos (Pagos y Pedidos).
+* RNF-Rendimiento: Mantener la latencia añadida por el enrutamiento perimetral por debajo de 5 ms en el percentil 95.
+* RNF-Mantenibilidad: Ocultar a las apps móviles y clientes PC las direcciones internas y cambios de ubicación de los 6 microservicios.
 
 ## Considered Options
-* 0001-Kong API Gateway (Basado en NGINX/OpenResty)
-* 0002-Spring Cloud Gateway (Basado en Netty reactivo)
-* 0003-Llamadas directas cliente-microservicio (Sin Gateway)
+
+* 0001-1-Kong API Gateway (basado en NGINX/OpenResty)
+* 0001-2-Spring Cloud Gateway (basado en Netty reactivo sobre JVM)
+* 0001-3-Llamadas directas cliente-microservicio (sin Gateway)
 
 ## Decision Outcome
-Chosen option: "Kong API Gateway", because ofrece rendimiento óptimo en C/Lua, plugins estándar listos para producción (Rate Limiting, JWT, CORS) y soporte nativo para despliegues en Kubernetes.
 
-### Positive Consequences
-* Punto de control perimetral único para auditoría y seguridad.
-* Los microservicios internos no tienen que reimplementar validación de tokens ni políticas CORS.
+Chosen option: "0001-1-Kong API Gateway (basado en NGINX/OpenResty)", because resuelve las fuerzas de rendimiento (<2 ms de latencia) y seguridad centralizada mediante plugins estándar listos para producción (JWT, Rate Limiting, CORS) y despliegue nativo en Kubernetes.
 
-### Negative Consequences
-* Introduce un componente intermedio que debe desplegarse en alta disponibilidad para evitar ser un punto único de fallo (SPOF).
+### Consequences
+
+* Good, because establece un único punto de auditoría y control perimetral para proteger los servicios críticos de Pagos y Pedidos.
+* Good, because evita duplicar lógica de validación JWT y políticas CORS en los 6 microservicios internos.
+* Bad, because introduce un componente crítico adicional que debe desplegarse en alta disponibilidad para evitar convertirse en un SPOF.
 
 ## Pros and Cons of the Options
 
-### Kong API Gateway
-* Good, because latencia ultrabaja (<2ms) y bajo consumo de memoria.
-* Good, because soporte para plugins de seguridad y observabilidad Prometheus.
-* Bad, because la configuración avanzada de plugins personalizados exige conocimientos de Lua.
+### 0001-1-Kong API Gateway (basado en NGINX/OpenResty)
 
-### Spring Cloud Gateway
-* Good, because integración directa con el stack Java de la empresa.
-* Bad, because mayor consumo de memoria JVM y rendimiento inferior bajo picos de 50.000 peticiones/s.
+* Good, because ofrece latencia inferior a 2 ms y bajo consumo de memoria bajo picos de pedidos diarios.
+* Good, because incluye plugins maduros de seguridad OAuth2/JWT y métricas nativas para Prometheus.
+* Neutral, because su gestión declarativa en Kubernetes se integra de forma estándar con el pipeline CI/CD ya previsto.
+* Bad, because el desarrollo de plugins a medida requiere conocimientos de Lua que el equipo Java actual no domina.
 
-### Llamadas directas (Sin Gateway)
-* Bad, because acopla a las aplicaciones cliente a la red interna y multiplica el riesgo de vulnerabilidades de seguridad en cada microservicio.
+### 0001-2-Spring Cloud Gateway (basado en Netty reactivo sobre JVM)
+
+* Good, because se integra directamente con el ecosistema Java/Spring que ya conocen los desarrolladores del monolito.
+* Bad, because presenta mayor consumo de memoria JVM y mayor latencia en picos intensos de tráfico frente a un proxy nativo en C/NGINX.
+
+### 0001-3-Llamadas directas cliente-microservicio (sin Gateway)
+
+* Good, because elimina un salto de red adicional y ahorra el coste de operar un componente perimetral extra.
+* Bad, because obliga a las apps móviles a conocer las URLs de los 6 microservicios y exige replicar la validación de seguridad en cada servicio, elevando el riesgo en el módulo crítico de Pagos.
 \end{lstlisting}
 \end{ejercicioresuelto}
 
 \begin{ejercicioresuelto}{Análisis de Impacto mediante Trazabilidad Bidireccional}
-\textbf{Enunciado:}\\
-Durante el despliegue del sistema alimentario, el departamento legal informa de que, debido a la normativa de protección de datos, ningún dato bancario de clientes puede residir en servidores situados fuera de la Unión Europea.
-\begin{enumerate}
+\textbf{Enunciado:}
+Durante el despliegue del sistema alimentario, el departamento legal comunica que, en cumplimiento del \textbf{GDPR} (\emph{General Data Protection Regulation}, normativa europea de protección de datos personales), ningún dato bancario de clientes puede residir en servidores situados fuera de la Unión Europea.
+\begin{enumerate}[leftmargin=1.5em]
   \item Utilice la trazabilidad hacia delante (\emph{Forward Traceability}) para determinar qué decisiones y componentes se ven impactados.
-  \item Indique qué relación ontológica surge entre la decisión de almacenamiento bancario y la decisión de infraestructura en la nube.
+  \item Explique cómo se utilizaría la trazabilidad hacia atrás (\emph{Backward Traceability}) si un auditor descubriese una réplica de datos de pagos en una región estadounidense.
+  \item Indique qué relaciones ontológicas internas surgen entre esta decisión legal y la decisión de infraestructura en la nube.
 \end{enumerate}
 
-\vspace{0.5em}
-\textbf{Solución Razonada:}
+\medskip
+\noindent\textbf{Solución Razonada:}
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Análisis Forward:}
-  $$\text{Requisito Legal GDPR} \longrightarrow \text{ADD-004 (Almacén de Pagos)} \longrightarrow \text{Microservicio de Pagos y DB PostgreSQL}$$
-  El análisis identifica que la decisión \texttt{ADD-004} queda invalidada si apuntaba a una región \texttt{us-east-1} de AWS. El componente \texttt{PaymentService} y su base de datos son los únicos que deben reubicarse en la región \texttt{eu-central-1} (Frankfurt) sin necesidad de modificar los otros 5 microservicios (Rutas, Estadísticas, etc.), minimizando el coste de refactorización.
-  \item \textbf{Relación Ontológica:} La decisión de cumplimiento legal \textbf{excluye} la opción de utilizar proveedores de nube con almacenamiento exclusivo fuera de la UE y \textbf{requiere} el cifrado en reposo con claves gestionadas localmente (KMS europeo).
+  \item \textbf{Análisis \emph{Forward} (Requisito $\rightarrow$ Decisión $\rightarrow$ Arquitectura):}
+  \begin{gather*}
+    \text{Requisito Legal GDPR (Residencia UE)} \longrightarrow \text{ADD-0004 (Almacenamiento de Pagos)} \\
+    \longrightarrow \text{Microservicio \texttt{PaymentService} y BBDD PostgreSQL de Pagos}
+  \end{gather*}
+  El análisis de impacto revela de inmediato que \texttt{ADD-0004} queda invalidada si apuntaba a una región fuera de Europa (como \texttt{us-east-1} en AWS). Solo el componente \texttt{PaymentService} y su base de datos deben migrarse a una región europea (por ejemplo, \texttt{eu-central-1} en Fráncfort) y separarse definitivamente de los datos no bancarios, sin tener que tocar los microservicios no afectados (como Estadísticas o Rutas).
+  \item \textbf{Auditoría \emph{Backward} (Arquitectura $\rightarrow$ Decisión $\rightarrow$ Requisito):} Si una auditoría detecta una réplica ilegal en EE.\,UU., la trazabilidad hacia atrás remonta desde el clúster de base de datos hasta \texttt{ADD-0004} (o la decisión de replicación global) y desde ahí hasta el requisito de latencia o disponibilidad que la motivó, permitiendo comprobar que el requisito legal GDPR faltaba o fue ignorado al tomar aquella decisión errónea.
+  \item \textbf{Relaciones ontológicas internas:} La decisión de cumplimiento GDPR \textbf{excluye} cualquier proveedor o región de nube fuera de la UE y \textbf{requiere} cifrado en reposo gestionado mediante un \textbf{KMS} (\emph{Key Management Service}, servicio de gestión de claves criptográficas) alojado dentro de la Unión Europea.
+\end{enumerate}
+\end{ejercicioresuelto}
+
+\begin{ejercicioresuelto}{Clasificación en la Ontología de Kruchten y Desafío Mind 2}
+\textbf{Enunciado:}
+En el proyecto de la empresa alimentaria, el equipo ha anotado las cuatro decisiones siguientes durante una reunión de diseño:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{D1:} «Incorporar un clúster de RabbitMQ para desacoplar el envío de avisos de incidencias».
+  \item \textbf{D2:} «Prohibir estrictamente que el microservicio de Estadísticas consulte directamente la base de datos de Pagos».
+  \item \textbf{D3:} «Todas las APIs REST internas devolverán errores en el formato estándar RFC 7807 (\emph{Problem Details})».
+  \item \textbf{D4:} «Adoptar revisiones obligatorias de ADRs mediante \emph{Pull Request} aprobada por dos ingenieros antes de iniciar cada épica».
+\end{itemize}
+Clasifique cada decisión según el tipo (\emph{Decision Kind}) de la ontología de Kruchten (2004) y formule dos preguntas de desafío propias de \textbf{Mind 2} contra la decisión \textbf{D1}.
+
+\medskip
+\noindent\textbf{Solución Razonada:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Clasificación en la ontología de Kruchten (2004):}
+  \begin{itemize}[leftmargin=1.2em]
+    \item \textbf{D1} es una \textbf{Ontocrisis} (decisión de existencia: introduce un nuevo componente de infraestructura en la arquitectura).
+    \item \textbf{D2} es una \textbf{Anticrisis} (decisión de prohibición / no existencia: veta un acoplamiento indeseado entre módulos).
+    \item \textbf{D3} es una \textbf{Diacrisis} (decisión de propiedad o regla transversal de diseño aplicada a las interfaces).
+    \item \textbf{D4} es una \textbf{Pericrisis} (decisión ejecutiva y organizativa sobre el proceso de trabajo del equipo).
+  \end{itemize}
+  \item \textbf{Desafío crítico Mind 2 sobre D1:}
+  \begin{itemize}[leftmargin=1.2em]
+    \item \emph{Sobre soluciones sin requisitos ni alternativas:} «El módulo de Incidencias es \emph{no crítico}. ¿Existe realmente un requisito de volumen o resiliencia que justifique el coste de operar un clúster RabbitMQ, o bastaría una llamada HTTP con reintentos o una tabla de cola en PostgreSQL?»
+    \item \emph{Sobre co-evolución y riesgos ocultos:} «¿Hemos evaluado qué nuevos problemas introduce RabbitMQ (gestión de mensajes envenenados o \emph{dead-letter queues}, idempotencia de consumidores y monitorización) y quién se hará cargo de mantenerlo en producción?»
+  \end{itemize}
 \end{enumerate}
 \end{ejercicioresuelto}
 
@@ -594,6 +1151,7 @@ Durante el despliegue del sistema alimentario, el departamento legal informa de 
 
 \begin{tcolorbox}[
   enhanced,
+  breakable,
   colback=secondary!5!bglight,
   colframe=secondary,
   arc=3mm,
@@ -602,31 +1160,41 @@ Durante el despliegue del sistema alimentario, el departamento legal informa de 
   coltitle=white
 ]
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Arquitectura = Decisiones (Jan Bosch):} La arquitectura es el resultado acumulado de decisiones de diseño justificadas; los componentes y conectores son la consecuencia de dichas decisiones.
-  \item \textbf{Evaporación del Conocimiento:} Si el conocimiento tácito no se explicita, se pierde al rotar el equipo, provocando erosión arquitectónica.
-  \item \textbf{ISO/IEC/IEEE 42010:2022:} Reconoce formalmente las decisiones y su justificación (\emph{rationale}) como elementos arquitectónicos de primer orden.
-  \item \textbf{Vista de la Decisión:} Dimensión transversal a las 4+1 vistas tradicionales y a los requisitos.
-  \item \textbf{Trazabilidad Bidireccional:} \emph{Forward} (del requisito a la arquitectura para análisis de impacto) y \emph{Backward} (de la arquitectura al requisito para auditoría y depuración de causas).
-  \item \textbf{MADR en Git:} Estándar ligero y versionable para documentar decisiones en Markdown. Exige alternativas viables, justificación con \emph{because} y consecuencias contextualizadas.
-  \item \textbf{Modelo Mind 1 / Mind 2:} Diálogo crítico entre el razonamiento creador (Mind 1) y el pensamiento reflexivo desafiante (Mind 2) para erradicar sesgos cognitivos.
+  \item \textbf{Arquitectura = Decisiones (Jan Bosch, 2004):} La arquitectura es el resultado acumulado de decisiones de diseño justificadas (ADD); los componentes y conectores son su consecuencia. Jerarquía: $\text{AK} \supset \text{ADD} \to \text{ADR} \to \text{MADR}$.
+  \item \textbf{Evaporación del conocimiento y cultura:} Explicitar el conocimiento tácito reduce el riesgo de \emph{Bus Factor = 1}, frena la erosión y la deriva, sirve para enseñar a diseñadores noveles y permite comprender decisiones buenas y malas.
+  \item \textbf{ISO\slash IEC\slash IEEE 42010:2022:} Eleva las decisiones y su \emph{rationale} a elementos de primera clase documentados junto con las arquitecturas, manteniendo el modelo de vistas.
+  \item \textbf{Caracterización:} Plantillas Markdown flexibles (obligatorios + opcionales), ontologías (RDF/OWL) y anotaciones en código. Modelos históricos: los 14 atributos fijos de \textbf{Tyree y Akerman (2005)} y los 4 pilares de \textbf{PAKME (2006)} (Captura, Mantenimiento, Recuperación, Presentación).
+  \item \textbf{Vista de la Decisión y AKM:} Transversal y bidireccional sobre el modelo 4+1 (Dueñas y Capilla, 2005). Ciclo de 4 macroprocesos (\emph{Create, Share, Assess, Learn}) y mantenimiento inmutable del \emph{Decision History}.
+  \item \textbf{Trazabilidad y Ontología de Kruchten:} Externa bidireccional (\emph{Forward} para análisis de impacto; \emph{Backward} para origen de errores) e interna (\emph{relates-to, enables, depends-on, excludes, conflicts-with}), limitando decisiones a nivel de clase y diferenciando \emph{Ontocrises, Anticrises, Diacrises y Pericrises}.
+  \item \textbf{Herramientas AKM:} Tres generaciones de prototipos académicos (2004--2014: \emph{RAT, Archium, PAKME, AREL, ADDSS, KA, EAGLE, AdWiki, SEURAT, SAW, ADvISE/VbMF/CoCoADvISE, ADMentor}) seguidas por el estándar industrial ligero \emph{Docs-as-Code} (\textbf{MADR} en Git).
+  \item \textbf{MADR y Mind 1 / Mind 2:} Exige drivers no repetidos, alternativas coherentes y detalladas, y argumentos \texttt{Good/Neutral/Bad, because} contextualizados. El modelo iterativo de Tang y van Vliet enfrenta a Mind 1 (creador) con Mind 2 (desafiante crítico) para neutralizar sesgos cognitivos y superar las cuatro barreras de adopción de AK.
 \end{itemize}
 \end{tcolorbox}
 
 \subsection{Batería de Preguntas de Autoevaluación}
 
 \begin{enumerate}[leftmargin=1.8em]
-  \item \textbf{¿Por qué afirma Jan Bosch que documentar únicamente componentes y conectores es insuficiente para describir una arquitectura software?} \\
-  \emph{Respuesta orientativa:} Porque los diagramas solo muestran el estado final de la estructura, pero ocultan los motivos subyacentes, los atributos de calidad que la motivaron y las alternativas tecnológicas descartadas. Sin este conocimiento, los futuros mantenedores violarán las asunciones de diseño originales.
+  \item \textbf{¿Por qué afirma Jan Bosch que documentar únicamente componentes y conectores es insuficiente para describir una arquitectura software?}\par
+  \emph{Respuesta orientativa:} Porque los diagramas estructurales solo muestran el resultado final, pero ocultan el porqué (\emph{rationale}), los requisitos no funcionales que motivaron cada pieza y las alternativas descartadas. Sin explicitar ese conocimiento tácito, se produce la evaporación del conocimiento y los mantenedores futuros terminan erosionando la arquitectura.
 
-  \item \textbf{¿Cuál es la diferencia entre trazabilidad forward y backward en el marco de las ADDs?} \\
-  \emph{Respuesta orientativa:} La trazabilidad forward viaja del requisito hacia la decisión y la arquitectura para estimar el impacto de un cambio en los requisitos. La trazabilidad backward viaja de la arquitectura hacia la decisión y el requisito para justificar la existencia de un componente o rastrear el origen de una decisión errónea.
+  \item \textbf{¿Cuál es la diferencia conceptual entre AK, ADD, ADR y MADR?}\par
+  \emph{Respuesta orientativa:} AK es todo el conocimiento arquitectónico global de una organización; ADD es una decisión conceptual concreta que resuelve un problema de diseño; ADR es el documento que registra esa decisión y su justificación; y MADR es una plantilla estándar en Markdown para escribir ADRs versionados en Git.
 
-  \item \textbf{¿Qué peligro entraña una red de trazabilidad interna con granularidad demasiado fina?} \\
-  \emph{Respuesta orientativa:} Produce una explosión combinatoria de dependencias que eleva desproporcionadamente la complejidad del mantenimiento de la documentación, provocando que los ingenieros abandonen la captura de conocimiento.
+  \item \textbf{¿Cuál es la diferencia entre trazabilidad \emph{forward} y \emph{backward} en el marco de las ADD?}\par
+  \emph{Respuesta orientativa:} La trazabilidad \emph{forward} viaja del requisito a la decisión y de ahí a la arquitectura para estimar el impacto de un cambio en los requisitos. La trazabilidad \emph{backward} viaja de la arquitectura a la decisión y al requisito para justificar un componente o rastrear qué requisito originó una decisión mal tomada.
 
-  \item \textbf{En el formato MADR, ¿por qué es inaceptable justificar una alternativa con la frase ``Good, because es escalable''?} \\
-  \emph{Respuesta orientativa:} Porque es un argumento abstracto y genérico desprovisto del contexto del problema. La justificación debe explicar de qué forma precisa y bajo qué métricas la alternativa satisface las restricciones y requisitos específicos del sistema.
+  \item \textbf{¿Por qué se recomienda «limitar las decisiones a nivel de clase en la arquitectura» y en qué se diferencian las relaciones \emph{Permite} y \emph{Requiere}?}\par
+  \emph{Respuesta orientativa:} Capturar decisiones a nivel microscópico de clase provoca una explosión combinatoria en la red de trazabilidad interna que hace inviable mantenerla. Respecto a las relaciones, \emph{Permite} (\emph{enables}) indica que la decisión $A$ hace posible adoptar $B$ de forma opcional, mientras que \emph{Requiere} (\emph{depends-on}) implica una dependencia obligatoria sin la cual $A$ no puede funcionar correctamente.
 
-  \item \textbf{¿Cómo opera el modelo Mind 1 / Mind 2 para prevenir el sesgo del instrumento de Maslow en la elección de patrones de diseño?} \\
-  \emph{Respuesta orientativa:} Mind 1 propone la solución guiado por la intuición y la experiencia previa, mientras que Mind 2 actúa como evaluador crítico que pone en duda si la solución elegida responde a una necesidad real del problema o si simplemente se propuso por afinidad personal del desarrollador.
+  \item \textbf{¿Cómo separa ADMentor el Espacio del Problema del Espacio de la Solución y qué papel juega el método QOC?}\par
+  \emph{Respuesta orientativa:} ADMentor utiliza el método QOC (\emph{Question--Option--Criteria}) para modelar el Espacio del Problema mediante preguntas reutilizables, opciones de diseño y criterios de evaluación; a continuación, su interfaz con el Espacio de la Solución instancia esas decisiones en el proyecto concreto indicando su estado (\texttt{Chosen}, \texttt{Neglected}, \texttt{Eligible}, \texttt{Solved}).
+
+  \item \textbf{En MADR, ¿por qué están mal tanto la frase «\texttt{Good, because} es escalable» como un listado de pros y contras técnicos copiados de un libro sobre \emph{Chain of Responsibility}?}\par
+  \emph{Respuesta orientativa:} En ambos casos los argumentos son genéricos y están desconectados del contexto real del problema. Un buen argumento en MADR debe explicar cómo y bajo qué métricas o restricciones del dominio específico la opción satisface o penaliza los \emph{decision drivers} del sistema.
+
+  \item \textbf{¿Cómo funciona el modelo Mind 1 / Mind 2 de Tang y van Vliet y por qué es iterativo en lugar de lineal?}\par
+  \emph{Respuesta orientativa:} Mind 1 recopila contexto, estructura problemas, propone soluciones y decide, mientras que Mind 2 desafía críticamente cada una de esas cuatro actividades (buscando requisitos incompletos, problemas mal articulados o soluciones sin alternativas). Es iterativo porque las críticas de Mind 2 y la aparición de nuevos problemas al elegir una solución (co-evolución) obligan a volver a fases anteriores a través del bus bidireccional.
+
+  \item \textbf{Enumere las cuatro barreras de adopción del conocimiento arquitectónico y una medida práctica para mitigarlas.}\par
+  \emph{Respuesta orientativa:} Las cuatro barreras son la falta de motivación e incentivos, la utilidad no percibida, la carencia de herramientas adecuadas y la sobrecarga en la captura. Se mitigan integrando ADRs ligeros (MADR) en el flujo diario de \emph{Pull Requests} en Git, aplicando el umbral \emph{One-Way Door} para capturar solo decisiones significativas y utilizando el histórico de ADRs en el \emph{onboarding} y las revisiones técnicas.
 \end{enumerate}

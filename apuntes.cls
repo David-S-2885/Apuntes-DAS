@@ -67,6 +67,9 @@
 \RequirePackage{amsmath}
 \RequirePackage{amssymb}
 \RequirePackage[most]{tcolorbox}
+\PassOptionsToPackage{hyphens}{url}
+\RequirePackage{url}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\=\do\?\do\&}
 \RequirePackage{hyperref}
 
 % ==============================================================================
@@ -362,6 +365,20 @@
   #1
 }
 
+\newtcolorbox{intuicion}[2][]{
+  enhanced,
+  breakable,
+  colback=secondary!5!bglight,
+  colframe=secondary!75!black,
+  arc=3mm,
+  boxrule=0.8pt,
+  leftrule=4.5pt,
+  fonttitle=\bfseries\color{secondary!85!black},
+  title={$\diamond$ Intuición y Analogía (Desde Cero): #2},
+  attach title to upper=\par\vspace{0.4em},
+  #1
+}
+
 % ==============================================================================
 % CONFIGURACIÓN DE LISTINGS PARA CÓDIGO FUENTE
 % ==============================================================================
@@ -470,6 +487,25 @@
   sensitive=true,
   morecomment=[l]{\#},
   morestring=[b]",
+  morestring=[b]'
+}
+
+% Definición de estilo para Markdown / MADR (ADRs)
+\lstdefinelanguage{markdown}{
+  sensitive=true,
+  morecomment=[l][\color{primary}\bfseries]{\#},
+  morekeywords={status, date, decision-makers, consulted, informed, Status, Date, Deciders, Good, Neutral, Bad, Chosen},
+  keywordstyle=\color{secondary}\bfseries,
+  morestring=[b]",
+  morestring=[b]`,
+  stringstyle=\color{strgreen}
+}
+
+% Definición de estilo para OCL (Object Constraint Language)
+\lstdefinelanguage{ocl}{
+  keywords={context, inv, pre, post, init, derive, def, let, in, if, then, else, endif, and, or, xor, not, implies, self, result, forAll, exists, select, reject, collect, isEmpty, notEmpty, size, includes, excludes, oclIsTypeOf, oclIsKindOf},
+  sensitive=true,
+  morecomment=[l]{--},
   morestring=[b]'
 }
 

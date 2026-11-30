@@ -13,15 +13,14 @@
 ]
 Al finalizar este capítulo, el estudiante e ingeniero de software será capaz de:
 \begin{itemize}[leftmargin=1.5em]
-  \item Comprender por qué los \textbf{Requisitos No Funcionales (RNF)} o \textbf{Atributos de Calidad (Quality Attributes - QAs)} son los que verdaderamente moldean y determinan la \textbf{forma final} de una arquitectura software.
-  \item Contrastar formalmente la cardinalidad y el alcance de los Requisitos Funcionales (RF) frente a los Atributos de Calidad (RNF).
-  \item Cuantificar y operacionalizar atributos de calidad vagos en \textbf{valores numéricos medibles} y verificables mediante pruebas empíricas.
-  \item Dominar la taxonomía de atributos de calidad en tiempo de ejecución (\emph{Runtime}), fuera de ejecución (\emph{Non-Runtime}) y de negocio, así como los estándares internacionales \textbf{ISO/IEC 25010:2011} y \textbf{ISO/IEC 25010:2023}.
-  \item Diseñar \textbf{Escenarios de Calidad} formales según el estándar del SEI, desglosando con precisión sus seis partes canónicas: \emph{Fuente, Estímulo, Entorno, Artefacto, Respuesta y Medida de la Respuesta}.
-  \item Construir y priorizar un \textbf{Árbol de Utilidad (\emph{Utility Tree})} utilizando la matriz bidireccional de prioridad $(Importancia, Dificultad) \in \{H, M, L\}^2$.
-  \item Comprender el panorama de métodos de evaluación de arquitectura (\emph{SAAM, ARID, CBAM}) y dominar el método de referencia de la industria: \textbf{ATAM (\emph{Architecture Tradeoff Analysis Method})}.
-  \item Identificar, clasificar y documentar los cuatro hallazgos cardinales de una evaluación arquitectónica: \textbf{Riesgos}, \textbf{No-Riesgos}, \textbf{Puntos de Sensibilidad (\emph{Sensitivity Points})} y \textbf{Compromisos (\emph{Trade-offs})}.
-  \item Ejecutar las dos fases y los nueve pasos secuenciales de ATAM, comprendiendo los roles del equipo evaluador y la interacción con los \emph{stakeholders}.
+  \item Comprender por qué los \textbf{Requisitos No Funcionales (RNF)} o \textbf{Atributos de Calidad (\emph{Quality Attributes}, QAs)} son los que verdaderamente moldean y determinan la \textbf{forma estructural final} de una arquitectura software.
+  \item Contrastar formalmente la cardinalidad, el alcance y la verificación de los Requisitos Funcionales (RF) frente a los Atributos de Calidad (RNF), aplicando las reglas de priorización y aceptación arquitectónica.
+  \item Transformar deseos ambiguos de calidad en \textbf{valores numéricos o rangos medibles} y evaluar diseños arquitectónicos antes de escribir código mediante fórmulas, simulaciones, prototipos y tácticas.
+  \item Dominar la taxonomía operacional de QAs (\emph{Runtime}, \emph{Non-Runtime} y de negocio), la descomposición multinivel y los estándares internacionales \textbf{ISO/IEC 25010:2011} e \textbf{ISO/IEC 25010:2023}, diferenciando con rigor \emph{Security} de \emph{Safety}.
+  \item Redactar \textbf{Escenarios de Calidad} formales según el estándar del SEI (6 partes canónicas), descomponer atributos como \emph{Performance} y construir tablas y árboles de utilidad (\emph{Utility Trees}) priorizados mediante $(\text{Importancia}, \text{Dificultad}) \in \{H, M, L\}^2$.
+  \item Aplicar métricas cuantitativas de producción (\textbf{SLI/SLO/SLA}, \emph{Error Budget}, percentiles $p95/p99$, efecto \emph{fan-out}, fórmulas de disponibilidad MTBF/MTTR, serie/paralelo y RTO/RPO) y seleccionar \textbf{tácticas arquitectónicas} adecuadas.
+  \item Comparar el ecosistema de métodos de evaluación arquitectónica (\textbf{ATAM, SAAM, ARID, SARA, CBAM, SBAR y PASA}) y ejecutar de principio a fin las dos fases, cuatro subfases y nueve pasos de \textbf{ATAM}.
+  \item Identificar y documentar \textbf{Riesgos}, \textbf{No-Riesgos}, \textbf{Puntos de Sensibilidad} y \textbf{Compromisos (\emph{Trade-offs})}, conectando la evaluación temprana con la validación continua (\emph{Fitness Functions}, pruebas de carga y \emph{Chaos Engineering}).
 \end{itemize}
 \end{tcolorbox}
 
@@ -35,58 +34,90 @@ Al finalizar este capítulo, el estudiante e ingeniero de software será capaz d
 
 \subsection{Los Requisitos No Funcionales Determinan la Forma del Software}
 
-Un error común en ingeniería de software novata consiste en diseñar un sistema basándose únicamente en sus casos de uso funcionales (e.g., ``el sistema debe permitir a un usuario autenticarse y realizar un pedido''). Si la arquitectura solo respondiera a requerimientos funcionales, cualquier estructura de código que ejecutara la lógica de negocio sería válida, incluyendo un monolito desordenado de $50.000$ líneas en un único archivo.
+Uno de los errores más frecuentes al iniciarse en ingeniería del software consiste en diseñar una aplicación fijándose únicamente en sus \textbf{casos de uso} (las acciones concretas que el usuario realiza, como «iniciar sesión» o «pagar un pedido»). Si una arquitectura solo tuviera que cumplir Requisitos Funcionales (RF), casi cualquier organización del código serviría, incluso un \textbf{monolito} desordenado —un único programa gigante donde toda la lógica, la interfaz y el acceso a datos viven empaquetados juntos— de $50\,000$ líneas escritas en un solo archivo.
 
-\begin{principio}{Los RNF Determinan la Forma de la Arquitectura}
-Las arquitecturas software \textbf{no son sólo el resultado de responder a Requisitos Funcionales (RF)}; son los \textbf{Requisitos No Funcionales (RNF) o Atributos de Calidad (\emph{Quality Attributes - QAs})} los que dictan de forma determinante la \textbf{forma, topología y organización final} de la arquitectura.
+\begin{intuicion}{¿Por qué los RNF moldean la forma de un edificio y de un software?}
+Imagine que le encargan diseñar dos construcciones que comparten el mismo «requisito funcional»: \emph{permitir que las personas crucen un río de 200 metros}. En el primer caso se trata de un sendero rural por el que pasan 10 excursionistas al día; en el segundo, de una línea ferroviaria de alta velocidad en una zona sísmica por la que circulan trenes de 400 toneladas a $300\text{ km/h}$. La función es idéntica («cruzar el río»), pero una simple pasarela de madera basta para el primero, mientras que el segundo exige pilares de hormigón armado, juntas de dilatación, sensores de vibración y doble redundancia estructural. En el software ocurre exactamente lo mismo: la funcionalidad dice \textbf{qué} debe hacer el sistema, pero la velocidad, la seguridad, la disponibilidad y el coste dicen \textbf{qué forma} deben tener sus cimientos.
+\end{intuicion}
+
+\begin{principio}{Los RNF Determinan la Forma Final de la Arquitectura}
+Las arquitecturas software \textbf{no son solo el resultado de responder a un conjunto de Requisitos Funcionales (RF)}: los \textbf{Requisitos No Funcionales (RNF) o Atributos de Calidad (\emph{Quality Attributes}, QAs)} tienen un impacto directo y determinante sobre la \textbf{forma, topología y organización final} de la arquitectura. Los RNF son imprescindibles para construir tanto un sistema como una arquitectura de calidad.
 \end{principio}
+
+Como resume la Tabla~\ref{tab:rf-vs-rnf}, los requisitos funcionales y los atributos de calidad se comportan de manera estructuralmente distinta durante el proceso de diseño arquitectónico.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{p{4.5cm} X X}
+\begin{tabularx}{\textwidth}{p{3.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Dimensión de Comparación} & \textbf{Requisito Funcional (RF)} & \textbf{Requisito No Funcional / QA (RNF)} \\
+\textbf{Dimensión} & \textbf{Requisito Funcional (RF)} & \textbf{Requisito No Funcional / QA (RNF)} \\
 \midrule
-\textbf{¿Qué describe?} & Lo que el sistema \textbf{hace} (capacidades, casos de uso, transformaciones de datos). & Cómo de bien el sistema se comporta mientras lo hace (atributos de calidad). \\
+\textbf{¿Qué describe?} & Lo que el sistema \textbf{hace} (operaciones, reglas de negocio, transformaciones de datos). & Cómo de bien se comporta el sistema mientras opera o evoluciona (calidad observable y estructural). \\
 \addlinespace
-\textbf{Cardinalidad de Uso} & Se utiliza \textbf{una sola vez} en el proceso de diseño. & Puede ser usado \textbf{múltiples veces} a lo largo del proceso de diseño. \\
+\textbf{Cardinalidad de uso} & Se utiliza \textbf{una sola vez} en el proceso de diseño software. & Puede ser usado \textbf{múltiples veces} a lo largo de todo el proceso de diseño. \\
 \addlinespace
-\textbf{Alcance en la Arquitectura} & Afecta a una \textbf{parte concreta y localizada} (un método, clase o controlador específico). & Es transversal: \textbf{afecta a diversas partes y subsistemas} simultáneamente. \\
+\textbf{Alcance estructural} & Afecta a una \textbf{parte concreta y localizada} de la arquitectura (un controlador, módulo o servicio). & Es transversal (\emph{cross-cutting}): \textbf{afecta a diversas partes y subsistemas} de forma simultánea. \\
 \addlinespace
-\textbf{Facilidad de Verificación} & Binaria: la función calcula el resultado correcto o falla (pasa/falla un test unitario). & Compleja y cuantitativa: exige métricas de latencia, disponibilidad, carga y observabilidad. \\
+\textbf{Verificación} & Binaria: la función produce la salida esperada o falla (verificable con pruebas unitarias o de integración). & Cuantitativa y estadística: exige métricas de latencia, caudal, disponibilidad, auditoría o esfuerzo de cambio. \\
 \bottomrule
 \end{tabularx}
-\caption{Diferencias estructurales entre Requisitos Funcionales y Atributos de Calidad.}
+\caption{Diferencias estructurales entre Requisitos Funcionales (RF) y Atributos de Calidad (RNF).}
 \label{tab:rf-vs-rnf}
 \end{table}
 
-\subsection{La Dificultad Intrínseca de Evaluar Diseños}
+\subsection{Definición Formal de Atributo de Calidad y Reglas de Aceptación}
 
-Evaluar un sistema ya en ejecución (\emph{benchmarking}, pruebas de estrés) es un problema técnico habitual. Sin embargo, \textbf{evaluar una arquitectura software antes de su construcción} entraña una dificultad extrema:
+Antes de medir o evaluar una arquitectura conviene fijar qué entendemos exactamente por atributo de calidad y a quién representa dentro de un proyecto profesional. Llamamos \textbf{actores interesados} o \textbf{\emph{stakeholders}} a todas las personas o colectivos que tienen un interés legítimo en el sistema: clientes que financian el proyecto, usuarios finales, desarrolladores, administradores de sistemas, auditores legales y equipos de negocio.
+
+\begin{definicion}{Atributo de Calidad (\emph{Quality Attribute}, QA)}
+Un \textbf{Atributo de Calidad (QA)} es un requisito no funcional o propiedad de calidad que permite medir la calidad de una parte del sistema o del sistema en su conjunto. Los atributos de calidad representan directamente los \textbf{objetivos de negocio} y los \textbf{aspectos de calidad demandados por los diferentes actores (\emph{stakeholders})} que intervienen en el producto software.
+\end{definicion}
+
+A la hora de diseñar y validar una arquitectura con respecto a estos atributos rigen tres reglas prácticas fundamentales:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Especificación y priorización temprana:} Es imprescindible declarar y ordenar por importancia qué atributos de calidad son críticos desde el inicio del diseño, pues las decisiones tempranas son las más costosas de revertir.
+  \item \textbf{Regla de cierre arquitectónico:} \emph{«La arquitectura no será definitiva hasta satisfacer todos los RF y RNF especificados al inicio»}. Mientras exista un atributo prioritario sin respaldo estructural, el diseño sigue abierto e iterando.
+  \item \textbf{Realidad de los límites y negociación:} En la práctica es extremadamente complicado satisfacer a la vez todos los QAs que el cliente desea (por ejemplo, coste mínimo, cifrado máximo y latencia mínima simultáneamente). Puede ocurrir que algunos deseos no puedan cumplirse a la vez, lo que obliga a \textbf{priorizar, negociar y consensuar renuncias explícitas} con los \emph{stakeholders}.
+\end{enumerate}
+
+\subsection{La Dificultad de Evaluar Diseños Antes de Programar}
+
+Cuando existen dos o más soluciones de diseño candidatas, resulta obligatorio evaluarlas objetivamente mediante sus atributos de calidad. Medir un programa ya terminado mediante \textbf{\emph{benchmarking}} (ejecución de pruebas estandarizadas de velocidad y carga para comparar alternativas) o mediante un \textbf{\emph{profiler}} (herramienta de diagnóstico que inspecciona en tiempo real cuánta CPU y memoria consume cada función) es una tarea habitual. Sin embargo, \textbf{evaluar una arquitectura antes de construir el sistema} presenta una dificultad intrínseca muy superior:
+
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Evaluamos un diseño abstracto sobre papel o modelo, no un programa compilado:} No podemos ejecutar un \emph{profiler} de CPU sobre un diagrama UML de paquetes.
-  \item \textbf{Existen múltiples soluciones candidatas en competencia:} ¿Conviene una base de datos relacional particionada o un clúster NoSQL orientado a documentos? ¿Conviene comunicación síncrona gRPC o un bus asíncrono RabbitMQ?
-  \item \textbf{Imposibilidad de maximizar todos los atributos a la vez:} El cliente desearía un sistema infinitamente escalable, con latencia cero, seguridad militar impenetrable y coste económico nulo. La realidad física y matemática obliga a gestionar compromisos (\emph{trade-offs}).
+  \item \textbf{Evaluamos un diseño abstracto, no un programa ejecutable:} No podemos lanzar un \emph{profiler} sobre un diagrama de componentes en una pizarra ni medir milisegundos reales sobre un plano.
+  \item \textbf{Competencia entre múltiples arquitecturas candidatas:} ¿Elegimos una base de datos relacional particionada o un \textbf{clúster NoSQL} (conjunto coordinado de servidores de base de datos no relacional)? ¿Usamos comunicación síncrona \textbf{gRPC} (protocolo de llamadas remotas de alto rendimiento creado por Google) o un gestor de colas asíncrono como \textbf{RabbitMQ} (intermediario de mensajería que desacopla emisor y receptor)?
+  \item \textbf{Tensiones físicas y económicas:} Mejorar un atributo suele degradar otro; por tanto, no existe una arquitectura «perfecta en abstracto», sino la más adecuada para unas prioridades concretas.
 \end{itemize}
+
+\begin{intuicion}{¿Cómo evalúa un ingeniero una arquitectura «sobre el papel» antes de programar?}
+Igual que los ingenieros aeronáuticos no construyen diez aviones reales para ver cuál se cae, los arquitectos software combinan cuatro técnicas para validar un diseño antes de escribir el código completo:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Presupuestos analíticos y fórmulas:} Sumar tiempos estimados de red, serialización y disco, o aplicar fórmulas de disponibilidad y teoría de colas para descartar en minutos diseños físicamente inviables.
+  \item \textbf{Simulaciones:} Modelar la llegada de peticiones y el uso de recursos en un simulador para detectar cuellos de botella bajo picos de tráfico.
+  \item \textbf{Prototipos desechables (\emph{architectural spikes}):} Construir en pocos días una prueba mínima de concepto solo del componente incierto (por ejemplo, medir cuánto tarda una librería de cifrado en procesar $1\text{ GB}$ en el servidor real).
+  \item \textbf{Evaluación sistemática basada en escenarios:} Someter los diagramas a preguntas estructuradas con expertos y \emph{stakeholders} (como hace el método ATAM) para descubrir riesgos ocultos y compromisos.
+\end{enumerate}
+\end{intuicion}
 
 \subsection{Operacionalización Cuantitativa: De Deseos Vagos a Métricas Medibles}
 
-Para que un atributo de calidad pueda evaluarse en una arquitectura, es estrictamente obligatorio transformarlo en un \textbf{valor numérico medible o en un rango cuantitativo estricto}. Si un requerimiento no es cuantificable, no puede evaluarse ni auditarse formalmente.
+Si no transformamos los aspectos de calidad en \textbf{valores numéricos medibles} o en \textbf{rangos cuantitativos} (por ejemplo, «prestación de CPU $< 3\text{ ms}$» o un rango aceptable de latencia de «$150\text{--}200\text{ ms}$»), resulta imposible evaluar objetivamente si una arquitectura cumple o incumple el requisito.
 
-\begin{antipatron}{Especificación Vaga de Calidad}
-Formulaciones ambiguas como:
-\begin{itemize}
-  \item \textcolor{alertred}{\textbf{Inaceptable:}} \texttt{<<Se desea que la encriptación de datos sea altamente segura>>}.
-  \item \textcolor{alertred}{\textbf{Inaceptable:}} \texttt{<<El sistema debe ser muy rápido y escalable>>}.
+\begin{antipatron}{Especificación Vaga e Inmedible de Calidad}
+Formulaciones subjetivas que impiden la evaluación y la verificación técnica:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textcolor{alertred}{\textbf{Inaceptable:}} «Se desea que la encriptación de datos sea segura».
+  \item \textcolor{alertred}{\textbf{Inaceptable:}} «El sistema debe ser muy rápido, escalable y fácil de mantener».
 \end{itemize}
-Estas afirmaciones son subjetivas y no permiten al arquitecto elegir entre algoritmos ni verificar el cumplimiento del diseño.
+¿«Segura» contra un estudiante curioso o contra un atacante estatal? ¿«Rápido» significa $10\text{ ms}$ o $2\text{ segundos}$? Sin cifras ni condiciones de carga, dos ingenieros interpretarán requisitos completamente distintos.
 \end{antipatron}
 
 \begin{ejemplo}{Operacionalización Cuantitativa Rigurosa}
-\begin{itemize}
-  \item \textcolor{alertgreen}{\textbf{Formulación Correcta (Cifrado y Rendimiento):}} \emph{<<Al cifrar un volumen de $1\text{ GB}$ de datos mediante el algoritmo AES con clave de $256\text{ bits}$ en modo GCM sobre un hilo de CPU estándar, el tiempo de procesamiento no debe superar los $6\text{ segundos}$, manteniendo una tasa de uso de CPU inferior al $35\%$}>>.
-  \item \textcolor{alertgreen}{\textbf{Formulación Correcta (Latencia de Consulta):}} \emph{<<Bajo una carga concurrente de $1.000\text{ peticiones por segundo}$, el percentil 99 ($p99$) del tiempo de respuesta del servicio de autenticación debe ser inferior a $30\text{ ms}$}>>.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textcolor{alertgreen}{\textbf{Cifrado y rendimiento (ejemplo de referencia):}} «Si encriptamos $1\text{ GB}$ de datos con el algoritmo simétrico \textbf{AES-256} (\emph{Advanced Encryption Standard} con clave de $256\text{ bits}$), en modo autenticado \textbf{GCM} (\emph{Galois/Counter Mode}, que garantiza a la vez confidencialidad e integridad) sobre un hilo estándar de servidor, el proceso necesita alrededor de $6\text{ segundos}$ (rango admisible: $5\text{--}6\text{ s}$) manteniendo el uso de CPU por debajo del $35\%$».
+  \item \textcolor{alertgreen}{\textbf{Latencia de CPU y servicio:}} «La prestación de CPU por operación de validación debe ser $< 3\text{ ms}$ y, bajo una carga concurrente de $1\,000\text{ peticiones/s}$, el percentil 99 ($p99$) del tiempo de respuesta del servicio de autenticación debe mantenerse en el rango de $150\text{--}200\text{ ms}$».
 \end{itemize}
 \end{ejemplo}
 
@@ -96,93 +127,119 @@ Estas afirmaciones son subjetivas y no permiten al arquitecto elegir entre algor
 \section{Taxonomías de Atributos de Calidad y Estándar ISO/IEC 25010}
 \label{sec:taxonomias-iso25010}
 
-\subsection{Clasificación de Atributos: Runtime, Non-Runtime y Negocio}
+\subsection{Clasificación Operacional y Descomposición Multinivel}
 
-Los atributos de calidad se estructuran habitualmente en tres grandes categorías operacionales:
+Para evitar olvidar dimensiones clave durante el análisis, la ingeniería de software agrupa los atributos de calidad en tres grandes categorías operacionales, ilustradas en la Figura~\ref{fig:taxonomia-qas}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{En tiempo de ejecución (\emph{Runtime}):} Propiedades observables mientras el software está funcionando: \textbf{Funcionalidad} (\emph{Functionality}), Rendimiento (\emph{Performance}), Seguridad (\emph{Security}), Disponibilidad (\emph{Availability}), Interoperabilidad y Fiabilidad (\emph{Reliability}).
+  \item \textbf{Fuera de ejecución (\emph{Non-Runtime}):} Propiedades perceptibles durante el desarrollo, pruebas, despliegue o evolución del código: Portabilidad, Reusabilidad, Modificabilidad, Mantenibilidad y Testeabilidad.
+  \item \textbf{Objetivos de negocio (\emph{Business}):} Restricciones estratégicas y económicas de la organización: Coste de desarrollo e infraestructura, Tiempo de salida al mercado (\emph{Time-to-Market}), vida útil prevista y cumplimiento normativo (como el \textbf{RGPD/GDPR}, Reglamento General de Protección de Datos de la Unión Europea).
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  catBox/.style={rectangle, draw=primary, fill=bglight, thick, rounded corners=2mm, minimum width=3.6cm, minimum height=3cm, align=center},
-  titleNode/.style={rectangle, draw=secondary, fill=secondary!20, thick, rounded corners=1mm, minimum width=3.2cm, inner sep=4pt, align=center}
+  catBox/.style={rectangle, draw=primary, fill=bglight, thick, rounded corners=2.5mm, minimum width=4.6cm, minimum height=4.4cm, align=center},
+  titleNode/.style={rectangle, draw=secondary, fill=secondary!20, thick, rounded corners=1.2mm, text width=4.1cm, minimum height=0.85cm, inner sep=3pt, align=center, font=\footnotesize\bfseries}
 ]
   % Runtime
-  \node[catBox, fill=primary!10] (run) at (-4.2, 0) {};
-  \node[titleNode] at (-4.2, 1.2) {\textbf{En Ejecución (\emph{Runtime})}};
-  \node at (-4.2, -0.3) [text width=3.4cm, align=center] {
-    \footnotesize Rendimiento (\emph{Performance})\\
-    \footnotesize Seguridad (\emph{Security})\\
-    \footnotesize Disponibilidad (\emph{Availability})\\
-    \footnotesize Interoperabilidad\\
-    \footnotesize Fiabilidad (\emph{Reliability})
+  \node[catBox, fill=primary!8] (run) at (-5.1, 0) {};
+  \node[titleNode] at (-5.1, 1.55) {En Ejecución (\emph{Runtime})};
+  \node at (-5.1, -0.48) [text width=4.2cm, align=center, font=\footnotesize] {
+    Funcionalidad (\emph{Functionality})\\[2pt]
+    Rendimiento (\emph{Performance})\\[2pt]
+    Seguridad (\emph{Security})\\[2pt]
+    Disponibilidad (\emph{Availability})\\[2pt]
+    Interoperabilidad\\[2pt]
+    Fiabilidad (\emph{Reliability})
   };
 
   % Non-Runtime
-  \node[catBox, fill=secondary!10] (nonrun) at (0, 0) {};
-  \node[titleNode] at (0, 1.2) {\textbf{Fuera de Ejecución}};
-  \node at (0, -0.3) [text width=3.4cm, align=center] {
-    \footnotesize Modificabilidad (\emph{Modifiability})\\
-    \footnotesize Mantenibilidad\\
-    \footnotesize Testeabilidad (\emph{Testability})\\
-    \footnotesize Reusabilidad\\
-    \footnotesize Portabilidad
+  \node[catBox, fill=secondary!8] (nonrun) at (0, 0) {};
+  \node[titleNode] at (0, 1.55) {Fuera de Ejecución (\emph{Non-Runtime})};
+  \node at (0, -0.48) [text width=4.2cm, align=center, font=\footnotesize] {
+    Portabilidad (\emph{Portability})\\[2pt]
+    Reusabilidad (\emph{Reusability})\\[2pt]
+    Modificabilidad (\emph{Modifiability})\\[2pt]
+    Mantenibilidad (\emph{Maintainability})\\[2pt]
+    Testeabilidad (\emph{Testability})
   };
 
   % Business
-  \node[catBox, fill=accent!15] (bus) at (4.2, 0) {};
-  \node[titleNode] at (4.2, 1.2) {\textbf{Objetivos de Negocio}};
-  \node at (4.2, -0.3) [text width=3.4cm, align=center] {
-    \footnotesize Coste de Infraestructura\\
-    \footnotesize Tiempo al Mercado (\emph{Time-to-Market})\\
-    \footnotesize Vida útil del producto\\
-    \footnotesize Cumplimiento legal (GDPR)
+  \node[catBox, fill=accent!12] (bus) at (5.1, 0) {};
+  \node[titleNode] at (5.1, 1.55) {Objetivos de Negocio (\emph{Business})};
+  \node at (5.1, -0.48) [text width=4.2cm, align=center, font=\footnotesize] {
+    Coste (\emph{Cost})\\[2pt]
+    Tiempo al Mercado (\emph{Time-to-Market})\\[2pt]
+    Vida útil del producto\\[2pt]
+    Cumplimiento legal (RGPD/GDPR)
   };
 \end{tikzpicture}
 \caption{Taxonomía operacional de los Atributos de Calidad en arquitectura software.}
 \label{fig:taxonomia-qas}
 \end{figure}
 
-Los atributos se descomponen jerárquicamente en **sub-atributos** de granularidad más fina para facilitar su medición directa:
-$$\text{\textbf{Mantenibilidad}} \longrightarrow \begin{cases} \text{Complejidad ciclomática (sub-QA nivel 1)} \\ \text{Modularidad y acoplamiento (sub-QA nivel 1)} \\ \text{Analizabilidad y facilidad de prueba (sub-QA nivel 1)} \end{cases}$$
+Dado que un atributo de alto nivel sigue siendo demasiado amplio para asignarle una única métrica, los QAs se \textbf{descomponen jerárquicamente en varios niveles} (sub-atributos de nivel 1, sub-atributos de nivel 2, etc.) hasta alcanzar propiedades directamente medibles:
+
+\begin{gather*}
+\text{\textbf{Atributo QA X}} \longrightarrow
+\begin{cases}
+  \text{Sub-atributo nivel 1} \\
+  \text{Sub-atributo nivel 1} \longrightarrow \text{Sub-atributo nivel 2}
+\end{cases}
+\\[6pt]
+\text{\textbf{Maintainability}} \longrightarrow
+\begin{cases}
+  \text{Complexity (nivel 1)} \longrightarrow \text{Size (nivel 2)} \\
+  \text{Modularity (nivel 1)}
+\end{cases}
+\end{gather*}
+
+En este ejemplo clásico de \textbf{Mantenibilidad}, la \emph{Complejidad} (sub-atributo de nivel 1) puede refinarse aún más en el \emph{Tamaño} (\emph{Size}, nivel 2, medible en líneas de código o número de clases por módulo), mientras que la \emph{Modularidad} se evalúa mediante métricas de acoplamiento y cohesión.
 
 \subsection{El Modelo de Calidad ISO/IEC 25010:2011 frente a ISO/IEC 25010:2023}
 
-El estándar internacional **ISO/IEC 25010** (parte de la familia SQuaRE -- \emph{Software Product Quality Requirements and Evaluation}) representa la referencia formal de la industria para evaluar la calidad del software:
+El estándar internacional \textbf{ISO/IEC 25010} —piedra angular de la familia \textbf{SQuaRE} (\emph{Systems and software Quality Requirements and Evaluation})— proporciona un vocabulario consensuado mundialmente para definir y evaluar la calidad del producto software. Su edición clásica de 2011 establecía \textbf{8 características}, que en la actualización de \textbf{2023} pasaron a ser \textbf{9 características} al incorporar formalmente la inocuidad (\emph{Safety}) y modernizar varias denominaciones. La Tabla~\ref{tab:iso25010} recoge el modelo completo integrando todas las subcaracterísticas de 2011 y las novedades de 2023.
 
 \begin{table}[htbp]
 \centering
-\small
-\begin{tabularx}{\textwidth}{l p{5cm} X}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{3.0cm} p{4.5cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Característica ISO 25010} & \textbf{Sub-características Clave} & \textbf{Definición de Ingeniería} \\
+\textbf{Característica (2011 $\to$ 2023)} & \textbf{Subcaracterísticas Clave} & \textbf{Definición de Ingeniería y Cambios en 2023} \\
 \midrule
-\textbf{Adecuación Funcional} & Completitud, corrección y pertinencia. & Capacidad del software de proveer funciones que satisfacen las necesidades declaradas. \\
+\textbf{1. Adecuación Funcional} (\emph{Functional Suitability}) & Completitud funcional, corrección funcional, pertinencia funcional. & Proveer funciones que satisfacen las necesidades declaradas e implícitas en condiciones especificadas. Sin cambios de nombre en 2023. \\
 \addlinespace
-\textbf{Eficiencia de Desempeño} & Comportamiento temporal, uso de recursos, capacidad. & Relación entre el nivel de rendimiento y la cantidad de recursos de cómputo utilizados. \\
+\textbf{2. Eficiencia de Desempeño} (\emph{Performance Efficiency}) & Comportamiento temporal, utilización de recursos, capacidad. & Rendimiento relativo a los recursos empleados bajo condiciones definidas de tiempo y caudal (\emph{throughput}). \\
 \addlinespace
-\textbf{Compatibilidad} & Coexistencia e interoperabilidad. & Capacidad de intercambiar información con otros sistemas compartiendo el mismo entorno. \\
+\textbf{3. Compatibilidad} (\emph{Compatibility}) & Coexistencia, interoperabilidad. & Intercambiar información con otros productos o ejecutar funciones compartiendo entorno y recursos comunes. \\
 \addlinespace
-\textbf{Usabilidad / Capacidad Interac.} & Aprendizaje, operabilidad, protección de errores, estética. & Facilidad con la que los usuarios pueden utilizar el sistema para lograr sus metas con eficacia. \\
+\textbf{4. Usabilidad $\to$ Capacidad de Interacción} (\emph{Interaction Capability}) & Inteligibilidad, aprendizaje, operabilidad, protección frente a errores de usuario, estética, accesibilidad. & Facilidad con que usuarios específicos interactúan con el sistema para completar tareas. En 2023 pasa de \emph{Usability} a \textbf{\emph{Interaction Capability}} (abarca voz, IA e interfaces multimodales). \\
 \addlinespace
-\textbf{Fiabilidad (\emph{Reliability})} & Madurez, disponibilidad, tolerancia a fallos, recuperación. & Capacidad de mantener un nivel de rendimiento especificado en un periodo de tiempo. \\
+\textbf{5. Fiabilidad} (\emph{Reliability}) & Madurez, disponibilidad, tolerancia a fallos, capacidad de recuperación. & Desempeñar funciones especificadas durante un periodo de tiempo sin interrupciones ni fallos. \\
 \addlinespace
-\textbf{Seguridad (\emph{Security})} & Confidencialidad, integridad, no repudio, autenticidad. & Protección de información y datos para impedir accesos o modificaciones no autorizadas. \\
+\textbf{6. Seguridad} (\emph{Security}) & Confidencialidad, integridad, no repudio, autenticidad, responsabilidad (\emph{accountability}). & Proteger información y datos según niveles de autorización. En 2023 añade explícitamente la \textbf{defensa frente a patrones de ataque de actores maliciosos}. \\
 \addlinespace
-\textbf{Mantenibilidad} & Modularidad, reusabilidad, analizabilidad, modificabilidad, testeabilidad. & Facilidad con la que el software puede ser modificado para corregir fallos o añadir mejoras. \\
+\textbf{7. Mantenibilidad} (\emph{Maintainability}) & Modularidad, reusabilidad, analizabilidad, capacidad de ser modificado, capacidad de ser probado. & Facilidad y eficiencia con que el software puede modificarse para corregir defectos, mejorar o adaptarse. \\
 \addlinespace
-\textbf{Flexibilidad / Portabilidad} & Adaptabilidad, facilidad de instalación, reemplazabilidad. & Facilidad para trasladar el software de un entorno hardware o nube a otro. \\
+\textbf{8. Portabilidad $\to$ Flexibilidad} (\emph{Flexibility}) & Adaptabilidad, facilidad de instalación, capacidad de ser reemplazado (y \textbf{escalabilidad} en 2023). & Capacidad de adaptarse a cambios en requisitos, contextos de uso o entorno. En 2023 pasa de \emph{Portability} a \textbf{\emph{Flexibility}} e incorpora formalmente la \emph{Scalability}. \\
+\addlinespace
+\textbf{9. Inocuidad (\emph{Safety})} \textcolor{alertred}{\textbf{[Nueva 2023]}} & Restricción operacional, identificación de riesgos, operación a prueba de fallos (\emph{fail-safe}), advertencia de peligros, integración segura. & Capacidad del producto, bajo condiciones definidas, para \textbf{evitar un estado en el que peligren la vida humana, la salud, la propiedad o el medio ambiente}. \\
 \bottomrule
 \end{tabularx}
-\caption{Características de calidad del producto software según el modelo ISO/IEC 25010.}
+\caption{Las 9 características de calidad del producto software según ISO/IEC 25010 (evolución de 2011 a 2023).}
 \label{tab:iso25010}
 \end{table}
 
-\begin{importante}{Novedades Fundamentales de la Edición ISO/IEC 25010:2023}
-En la revisión publicada en 2023, la norma incorporó ajustes esenciales para los sistemas modernos:
-\begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Inclusión formal de \emph{Safety} (Seguridad Funcional y Operativa):} Capacidad del sistema para operar en un estado que previene daños o amenazas a la vida humana, la salud de las personas, las propiedades materiales o el medio ambiente (vital en automoción, robótica y electromedicina).
-  \item \textbf{Evolución terminológica:} Se refina \emph{Usability} hacia \textbf{\emph{Interaction Capability}} (abarcando interfaces por voz, multimodales e IA) y \emph{Portability} hacia \textbf{\emph{Flexibility}}.
-\end{enumerate}
+Conviene precisar un término de la fila de Seguridad que suele resultar nuevo: el \textbf{no repudio} (\emph{non-repudiation}) es la propiedad criptográfica y de auditoría que impide que un autor niegue posteriormente haber realizado una acción o firmado una transacción (por ejemplo, una transferencia bancaria firmada digitalmente), mientras que la \textbf{responsabilidad} (\emph{accountability}) asegura que toda acción pueda rastrearse de forma inequívoca hasta la identidad que la originó.
+
+\begin{importante}{Diferencia Cristalina: Security frente a Safety}
+En español ambos términos se traducen a menudo como «seguridad», pero en ingeniería del software designan propiedades completamente distintas:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\emph{Security} (Seguridad de la Información):} Protege \textbf{al sistema frente a un mundo malicioso} (hackers, robos de credenciales, inyecciones SQL, ataques de denegación de servicio). Su foco son las cerraduras, el cifrado y los permisos.
+  \item \textbf{\emph{Safety} (Inocuidad o Seguridad Funcional):} Protege \textbf{al mundo exterior —personas, bienes y entorno— frente a fallos del propio sistema}, aunque no haya ningún atacante. Ejemplos críticos: el software de frenado de un coche autónomo, la bomba de insulina de un paciente o el control de vuelo de un avión. Un sistema puede ser muy seguro ante hackers (\emph{high security}) pero mortal si un error de programación ordena acelerar sin freno (\emph{low safety}).
+\end{itemize}
 \end{importante}
 
 % ==============================================================================
@@ -191,329 +248,802 @@ En la revisión publicada en 2023, la norma incorporó ajustes esenciales para l
 \section{Escenarios de Calidad: Cuantificación Medible de Atributos}
 \label{sec:escenarios-calidad}
 
-Los atributos de calidad son conceptos abstractos. Para poder utilizarlos en una evaluación técnica, deben instanciarse en **Escenarios de Calidad**.
+Los atributos de calidad por sí solos son etiquetas abstractas. La única manera rigurosa de operacionalizarlos y cuantificarlos de forma verificable durante una evaluación arquitectónica consiste en redactar \textbf{Escenarios de Calidad}.
 
 \begin{definicion}{Escenario de Calidad}
-Un **Escenario de Calidad** es una descripción breve y formal de una situación concreta en la que un estímulo externo o interno interactúa con el sistema, especificando las condiciones del entorno y una medida objetiva y verificable de la respuesta esperada.
+Un \textbf{Escenario de Calidad} es una descripción breve, concreta y formal de una situación posible en la que un usuario, sistema externo o evento interno interactúa con el sistema, especificando las condiciones del entorno y una medida objetiva de la respuesta esperada para evaluar un atributo de calidad.
 \end{definicion}
 
-Existen dos tipos de escenarios según su grado de abstracción:
+\begin{intuicion}{El Escenario como «Prueba de Choque» Arquitectónica}
+Un fabricante de automóviles jamás certifica la seguridad de un coche diciendo simplemente «es muy resistente». En su lugar diseña pruebas de choque estandarizadas (\emph{crash tests}): \emph{«impacto frontal a $64\text{ km/h}$ contra barrera deformable; el habitáculo no debe deformarse más de $5\text{ cm}$ y los airbags deben desplegarse en menos de $30\text{ ms}$»}. Un escenario de calidad es exactamente el \emph{crash test} que aplicamos a los planos de una arquitectura software.
+\end{intuicion}
+
+\subsection{Escenarios Generales frente a Escenarios Concretos}
+
+Según su nivel de especificidad, distinguimos dos clases de escenarios:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Escenarios Generales:} Independientes del dominio del sistema (e.g., ``ante un fallo en un nodo de base de datos, el sistema se recupera sin pérdida de transacciones'').
-  \item \textbf{Escenarios Concretos:} Especificados con parámetros numéricos exactos para un sistema particular (e.g., ``si falla el nodo primario de MongoDB en el cluster de pedidos durante la campaña de Navidad, el replica set debe promover un secundario en menos de 4 segundos'').
+  \item \textbf{Escenarios Generales:} Son independientes de un sistema particular y sirven como plantillas reutilizables de un dominio. \emph{Ejemplo bancario:} «Los sistemas transaccionales bancarios soportan sistemas de pago electrónico».
+  \item \textbf{Escenarios Concretos:} Se instancian para un sistema real específico e incorporan restricciones tecnológicas y métricas medibles. \emph{Evolución del ejemplo anterior:} «El sistema bancario X debe soportar un sistema de pago vía PayPal con disponibilidad de $24\text{ h}$». Otro ejemplo en producción: «Si falla el nodo primario de MongoDB en el clúster de pedidos durante la campaña de Navidad, el \textbf{\emph{replica set}} (conjunto de servidores réplica que mantienen copias sincronizadas de la misma base de datos) debe promover un nodo secundario a primario en menos de $4\text{ segundos}$».
 \end{itemize}
 
-\subsection{Las 6 Partes Canónicas de un Escenario (Estándar SEI)}
+\subsection{Escenarios en Forma de Tabla (Utility Tree Tabular) y Descomposición de \emph{Performance}}
 
-El \emph{Software Engineering Institute} (SEI) de la Universidad Carnegie Mellon estandarizó las seis partes que componen inequívocamente todo escenario de calidad profesional:
+En la práctica de ingeniería es habitual organizar los escenarios en una tabla precursora del Árbol de Utilidad (\emph{Utility Tree}) que vincula cada atributo y sub-atributo con la parte concreta del sistema afectada. La Tabla~\ref{tab:ut-tabla-ejemplo} muestra el formato canónico con ejemplos sencillos de rendimiento y disponibilidad.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{2.0cm} p{2.3cm} p{2.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Atributo} & \textbf{Sub-atributo} & \textbf{Parte afectada} & \textbf{Escenarios (ejemplos sencillos)} \\
+\midrule
+\multirow{3}{*}{\textbf{Performance}} & \multirow{2}{*}{Data latency} & \multirow{2}{*}{Base de datos} & Acotar la latencia máxima de almacenamiento en la BD de clientes a $200\text{ ms}$ (\emph{«Maximize storage latency on customer DB to 200 ms»}). \\
+\cmidrule(l){4-4}
+ & & & Acotar la latencia máxima de almacenamiento en la BD de clientes a $300\text{ ms}$ sin degradación del rendimiento (\emph{«...to 300 ms with no performance reduction»}). \\
+\cmidrule(l){2-4}
+ & Transaction throughput & Base de datos & Maximizar el caudal medio con el servidor de autenticación alcanzando una media de $1\,000\text{ transacciones por segundo}$. \\
+\midrule
+\textbf{Availability} & Hardware failure & Disco SSD & Reiniciar el sistema tras un fallo de disco en menos de $5\text{ minutos}$ (\emph{«Restart the system after disk failure in less than 5 minutes»}). \\
+\bottomrule
+\end{tabularx}
+\caption{Representación tabular canónica de escenarios por atributo, sub-atributo y parte del sistema.}
+\label{tab:ut-tabla-ejemplo}
+\end{table}
+
+\begin{importante}{Precisiones Clave al Redactar Tablas de Escenarios}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Regla de cobertura mínima:} Para cada atributo de calidad y parte del sistema afectada debemos redactar \textbf{varios escenarios de uso} (se recomienda, siempre que sea posible, escribir \textbf{al menos 3 o 4 escenarios}) que cubran operación normal, sobrecarga, fallos y evolución.
+  \item \textbf{Cuidado con el lenguaje en latencia:} En la bibliografía en inglés aparece a veces la expresión \emph{«Maximize storage latency to 200 ms»}, que no significa «hacer la latencia todo lo grande posible», sino \textbf{establecer un techo o cota máxima de $200\text{ ms}$} (ya que en rendimiento una latencia menor es siempre mejor). En documentación profesional conviene escribir explícitamente «latencia máxima $\le 200\text{ ms}$».
+\end{enumerate}
+\end{importante}
+
+Para redactar escenarios precisos conviene descomponer las dimensiones técnicas de cada atributo. La Figura~\ref{fig:perf-decomp} muestra la descomposición clásica del SEI para \textbf{Rendimiento (\emph{Performance})}, separando qué métricas describen la respuesta, qué parámetros caracterizan el estímulo entrante y qué aspectos arquitectónicos controlan los recursos.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  partBox/.style={rectangle, draw=primary, fill=primary!15, thick, rounded corners=2mm, minimum width=2.6cm, minimum height=1.1cm, align=center},
-  centerBox/.style={rectangle, draw=secondary, fill=secondary!20, thick, rounded corners=3mm, minimum width=3.2cm, minimum height=1.3cm, align=center},
-  arrow/.style={-{Stealth[scale=1.1]}, line width=1.3pt, color=secondary}
+  rootBox/.style={rectangle, draw=primary, fill=primary!18, thick, rounded corners=2mm, minimum width=2.3cm, minimum height=0.8cm, align=center, font=\footnotesize\bfseries},
+  midBox/.style={rectangle, draw=secondary, fill=secondary!15, thick, rounded corners=1.5mm, minimum width=3.1cm, minimum height=0.7cm, align=center, font=\footnotesize\bfseries},
+  leafBox/.style={rectangle, draw=bordergray!90!black, fill=bglight, rounded corners=1mm, text width=6.1cm, inner sep=3.5pt, align=left, font=\scriptsize},
+  edge/.style={-{Stealth[scale=0.85]}, thick, color=secondary}
 ]
-  \node[partBox] (source) at (-4.5, 2) {\textbf{1. Fuente}\\[2pt]\scriptsize Cliente / Atacante};
-  \node[partBox] (stimulus) at (-4.5, -0.5) {\textbf{2. Estímulo}\\[2pt]\scriptsize Petición / Fallo};
-  
-  \node[centerBox] (art) at (0, 0.75) {\textbf{3. Artefacto Afectado}\\ \scriptsize Componente de pago / DB\\[3pt] \textbf{4. Entorno}\\ \scriptsize Operación normal / Sobrecarga};
+  % Hojas posicionadas verticalmente sin posibilidad de solapamiento
+  \node[leafBox] (r1) at (9.4, 0) {\textbf{Latencia (\emph{Latency}):} tiempo de respuesta por petición};
+  \node[leafBox, below=0.14cm of r1] (r2) {\textbf{Caudal (\emph{Throughput}):} operaciones por segundo};
+  \node[leafBox, below=0.14cm of r2] (r3) {\textbf{Uso de recursos (\emph{Resource utilisation}):} \% CPU, RAM, I/O};
+  \node[leafBox, below=0.14cm of r3] (r4) {\textbf{Consumo energético (\emph{Power consumption}):} vatios / batería};
 
-  \node[partBox, fill=alertgreen!20, draw=alertgreen] (response) at (4.5, 2) {\textbf{5. Respuesta}\\[2pt]\scriptsize Transacción completada};
-  \node[partBox, fill=alertgreen!20, draw=alertgreen] (measure) at (4.5, -0.5) {\textbf{6. Medida}\\[2pt]\scriptsize Latencia $< 3\text{ s}$};
+  \node[leafBox, below=0.34cm of r4] (s1) {\textbf{Modo (\emph{Mode}):} normal, sobrecarga, arranque, degradado};
+  \node[leafBox, below=0.14cm of s1] (s2) {\textbf{Fuente (\emph{Source}):} usuarios, sensores, trabajos programados};
+  \node[leafBox, below=0.14cm of s2] (s3) {\textbf{Criticidad (\emph{Criticality}):} prioridad o plazo estricto};
+  \node[leafBox, below=0.14cm of s3] (s4) {\textbf{Patrón de llegada (\emph{Arrival pattern}):} periódico, ráfagas, aleatorio};
 
-  \draw[arrow] (source) -- (art);
-  \draw[arrow] (stimulus) -- (art);
-  \draw[arrow] (art) -- (response);
-  \draw[arrow] (art) -- (measure);
+  \node[leafBox, below=0.34cm of s4] (a1) {\textbf{Tipo de recurso (\emph{Resource type}):} CPU, disco, red, bloqueos};
+  \node[leafBox, below=0.14cm of a1] (a2) {\textbf{Consumo de recursos (\emph{Resource consumption}):} coste por evento};
+  \node[leafBox, below=0.14cm of a2] (a3) {\textbf{Asignación (\emph{Resource allocation}):} planificación y colas};
+
+  % Puntos medios dinámicos para las ramas intermedias
+  \coordinate (rMid) at ($(r1.north west)!0.5!(r4.south west)$);
+  \coordinate (sMid) at ($(s1.north west)!0.5!(s4.south west)$);
+  \coordinate (aMid) at ($(a1.north west)!0.5!(a3.south west)$);
+
+  \node[midBox, left=0.85cm of rMid] (resp) {Respuesta (\emph{Response})};
+  \node[midBox, left=0.85cm of sMid] (stim) {Estímulo (\emph{Stimulus})};
+  \node[midBox, left=0.85cm of aMid] (arch) {Arquitectura (\emph{Architecture})};
+
+  \node[rootBox, left=0.85cm of stim] (perf) {Performance};
+
+  % Conexiones ortogonales limpias
+  \draw[edge] (perf.east) -- ++(0.35, 0) |- (resp.west);
+  \draw[edge] (perf.east) -- (stim.west);
+  \draw[edge] (perf.east) -- ++(0.35, 0) |- (arch.west);
+
+  \foreach \n in {r1,r2,r3,r4} {\draw[edge] (resp.east) -- ++(0.35, 0) |- (\n.west);}
+  \foreach \n in {s1,s2,s3,s4} {\draw[edge] (stim.east) -- ++(0.35, 0) |- (\n.west);}
+  \foreach \n in {a1,a2,a3} {\draw[edge] (arch.east) -- ++(0.35, 0) |- (\n.west);}
 \end{tikzpicture}
-\caption{Las seis partes canónicas de un Escenario de Calidad según el SEI.}
+\caption{Descomposición sistemática de los factores que gobiernan el atributo \emph{Performance} (estándar SEI).}
+\label{fig:perf-decomp}
+\end{figure}
+
+\subsection{Las Seis Partes Canónicas de un Escenario (Estándar SEI)}
+
+El \emph{Software Engineering Institute} (SEI) de la Universidad Carnegie Mellon estandarizó la anatomía de todo escenario de calidad en seis elementos obligatorios, representados en la Figura~\ref{fig:escenario-partes}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  partBox/.style={rectangle, draw=primary, fill=primary!12, thick, rounded corners=2mm, text width=3.2cm, minimum height=1.25cm, align=center, inner sep=4pt},
+  centerBox/.style={rectangle, draw=secondary, fill=secondary!15, thick, rounded corners=3mm, text width=4.3cm, minimum height=2.2cm, align=center, inner sep=6pt},
+  respBox/.style={rectangle, draw=alertgreen, fill=alertgreen!14, thick, rounded corners=2mm, text width=3.2cm, minimum height=1.25cm, align=center, inner sep=4pt},
+  arrow/.style={-{Stealth[scale=1.1]}, line width=1.2pt, color=secondary}
+]
+  \node[partBox] (source) at (-5.1, 1.45) {\footnotesize\textbf{1. Fuente del Estímulo}\\[2pt]\scriptsize Usuarios / Sistema externo};
+  \node[partBox] (stimulus) at (-5.1, -0.95) {\footnotesize\textbf{2. Estímulo}\\[2pt]\scriptsize Petición / Fallo / Cambio};
+
+  \node[centerBox] (art) at (0, 0.25) {
+    \footnotesize\textbf{3. Entorno}\\[1pt]
+    \scriptsize Operación normal / Sobrecarga / Diseño\\[6pt]
+    \footnotesize\textbf{4. Artefacto Afectado}\\[1pt]
+    \scriptsize Componente / Proceso / Código
+  };
+
+  \node[respBox] (response) at (5.1, 1.45) {\footnotesize\textbf{5. Respuesta}\\[2pt]\scriptsize Acción observable del sistema};
+  \node[respBox] (measure) at (5.1, -0.95) {\footnotesize\textbf{6. Medida de Respuesta}\\[2pt]\scriptsize Latencia $< 3\text{ s}$ / Sin caída};
+
+  \draw[arrow] (source.east) -- ++(0.45,0) |- ($(art.west)+(0,0.45)$);
+  \draw[arrow] (stimulus.east) -- ++(0.45,0) |- ($(art.west)+(0,-0.45)$);
+  \draw[arrow] ($(art.east)+(0,0.45)$) -- ++(0.45,0) |- (response.west);
+  \draw[arrow] ($(art.east)+(0,-0.45)$) -- ++(0.45,0) |- (measure.west);
+\end{tikzpicture}
+\caption{Las seis partes canónicas de un Escenario de Calidad según el estándar del SEI.}
 \label{fig:escenario-partes}
 \end{figure}
 
+El significado preciso de cada una de las seis partes de la Figura~\ref{fig:escenario-partes} es el siguiente:
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Fuente del Estímulo (\emph{Source of Stimulus}):} La entidad (humana o automatizada) que origina la acción (un usuario legítimo, un hacker malicioso, un sensor IoT, el planificador del sistema operativo).
-  \item \textbf{Estímulo (\emph{Stimulus}):} La condición o evento que arriba al sistema y que exige una respuesta (una transacción de compra, un fallo de conexión a red, una petición de cambio en el código fuente).
-  \item \textbf{Entorno (\emph{Environment}):} El estado operacional en el que se encuentra el sistema cuando arriba el estímulo (modo normal, pico de tráfico máximo, modo degradado, tiempo de desarrollo/diseño).
-  \item \textbf{Artefacto Afectado (\emph{Artifact}):} La parte de la arquitectura o subsistema que recibe el estímulo (el servicio de autenticación, el cluster de Kafka, el esquema relacional de la base de datos).
-  \item \textbf{Respuesta (\emph{Response}):} La acción o actividad que el sistema o los ingenieros ejecutan en consecuencia (procesar la compra, levantar un contenedor sustituto, aislar el fallo, realizar la refactorización sin efectos colaterales).
-  \item \textbf{Medida de la Respuesta (\emph{Response Measure}):} El criterio cuantitativo y objetivo con el que se juzga si la respuesta satisface el requisito (latencia media inferior a $2\text{ s}$, tiempo de recuperación menor a $5\text{ minutos}$, tiempo de modificación en menos de $4\text{ horas-persona}$).
+  \item \textbf{Fuente del Estímulo (\emph{Source of Stimulus}):} Entidad humana, sistema externo o componente interno que origina el evento (por ejemplo, $100$ usuarios concurrentes, un atacante, un desarrollador o un temporizador).
+  \item \textbf{Estímulo (\emph{Stimulus}):} Condición o evento que llega al sistema y requiere una reacción (una petición de pago, un mensaje malformado, la caída de un disco o una solicitud de cambio en la interfaz).
+  \item \textbf{Entorno (\emph{Environment}):} Estado o contexto en que se encuentra el sistema al recibir el estímulo (circunstancias normales, pico de tráfico, modo degradado o tiempo de diseño).
+  \item \textbf{Artefacto Afectado (\emph{Artifact}):} Componente, proceso, código o subsistema sobre el que impacta el estímulo (el componente de pagos, el \textbf{clúster de Kafka} —plataforma distribuida de transmisión de eventos en tiempo real— o el código fuente de la interfaz).
+  \item \textbf{Respuesta (\emph{Response}):} Comportamiento ejecutado por el sistema o por el equipo tras la llegada del estímulo (completar la transacción, avisar al operador y seguir funcionando, aplicar el cambio sin efectos colaterales).
+  \item \textbf{Medida de la Respuesta (\emph{Response Measure}):} Criterio cuantitativo objetivo que determina si el escenario se supera (latencia media de $3\text{ s}$, cero segundos de caída o esfuerzo inferior a $3\text{ horas-persona}$, unidad de esfuerzo equivalente al trabajo de una persona durante una hora).
 \end{enumerate}
 
-\subsection{Ejemplos de Escenarios Canónicos por Atributo}
+\subsection{Ejemplos Canónicos de Escenarios SEI}
 
-\begin{ejemplo}{Escenario de Rendimiento (\emph{Performance})}
-\emph{<<Cuando 100 usuarios inician concurrentemente la transición `completar pago' (Estímulo) desde el navegador web (Fuente), el componente de pagos (Artefacto), bajo condiciones operacionales normales (Entorno), procesará las solicitudes (Respuesta) con una latencia media inferior a 3 segundos (Medida de la respuesta)>>}.
+\begin{ejemplo}{Escenario de Rendimiento (\emph{Performance}) -- Desglose Exacto de las 6 Partes}
+Enunciado original: \emph{«When 100 users initiate \textquoteleft complete payment\textquoteright\ transition, the payment component, under normal circumstances, will process the requests with an average latency of three seconds»}.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{1. Fuente del estímulo:} Los $100$ usuarios (nótese que la fuente son los \textbf{usuarios}, no el navegador web).
+  \item \textbf{2. Estímulo:} Iniciar la transacción «completar pago» (\emph{complete payment}).
+  \item \textbf{3. Entorno:} Circunstancias normales de operación.
+  \item \textbf{4. Artefacto afectado:} Componente de pago.
+  \item \textbf{5. Respuesta:} Procesar las peticiones y completar la transacción.
+  \item \textbf{6. Medida de la respuesta:} Latencia media en segundos ($\le 3\text{ s}$).
+\end{itemize}
 \end{ejemplo}
 
-\begin{ejemplo}{Escenario de Disponibilidad (\emph{Availability})}
-\emph{<<Un mensaje de red malformado e imprevisto (Estímulo) es transmitido por un sistema externo (Fuente) al proceso de ingesta de telemetría (Artefacto) en horario de producción continuo (Entorno). El sistema registra el error, informa al operador de guardia y continúa operando ininterrumpidamente (Respuesta) con cero segundos de tiempo de caída acumulado (Medida de la respuesta)>>}.
-\end{ejemplo}
-
-\begin{ejemplo}{Escenario de Modificabilidad (\emph{Modifiability})}
-\emph{<<El equipo de producto desea cambiar la pasarela de pagos actual de Redsys a Stripe (Estímulo). El desarrollador (Fuente) introduce las modificaciones en la capa de adaptadores de infraestructura (Artefacto) en tiempo de diseño (Entorno). La modificación se completa sin efectos colaterales en las reglas de negocio (Respuesta) con un esfuerzo de implementación y pruebas inferior a 8 horas-persona (Medida de la respuesta)>>}.
+\begin{ejemplo}{Escenarios Clásicos del SEI: Disponibilidad y Modificabilidad}
+\textbf{A) Disponibilidad (\emph{Availability}):}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Fuente:} Externa al sistema (\emph{External to System}). \quad \textbf{Estímulo:} Mensaje no anticipado (\emph{Unanticipated Message}).
+  \item \textbf{Entorno:} Operación normal (\emph{Normal Operation}). \quad \textbf{Artefacto:} Proceso (\emph{Process}).
+  \item \textbf{Respuesta:} Informar al operador y continuar operando (\emph{Inform Operator, Continue to Operate}).
+  \item \textbf{Medida de la respuesta:} Sin tiempo de caída (\emph{No Downtime}).
+\end{itemize}
+\textbf{B) Modificabilidad (\emph{Modifiability}):}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Fuente:} Desarrollador (\emph{Developer}). \quad \textbf{Estímulo:} Desea cambiar la interfaz de usuario (\emph{Wishes to Change the UI}).
+  \item \textbf{Entorno:} En tiempo de diseño (\emph{At Design Time}). \quad \textbf{Artefacto:} Código (\emph{Code}).
+  \item \textbf{Respuesta:} La modificación se realiza sin efectos colaterales (\emph{Modification Is Made with No Side Effects}).
+  \item \textbf{Medida de la respuesta:} En tres horas (\emph{In Three Hours}).
+\end{itemize}
+\emph{Variante de dominio empresarial:} Si el desarrollador (Fuente) debe sustituir la pasarela de pago Redsys por Stripe (Estímulo) en tiempo de diseño (Entorno) sobre la capa de adaptadores (Artefacto), el cambio se completa sin alterar la lógica de negocio (Respuesta) en menos de $8\text{ horas-persona}$ (Medida).
 \end{ejemplo}
 
 % ==============================================================================
-% SECCIÓN 4: EL ÁRBOL DE UTILIDAD (UTILITY TREE)
+% SECCIÓN 4: INGENIERÍA CUANTITATIVA DE CALIDAD Y TÁCTICAS ARQUITECTÓNICAS
 % ==============================================================================
-\section{El Árbol de Utilidad (\emph{Utility Tree})}
-\label{sec:utility-tree}
+\section{Ingeniería Cuantitativa de Calidad, Dependencias y Tácticas}
+\label{sec:ingenieria-calidad-tacticas}
 
-El **Árbol de Utilidad** es la herramienta estructural que traduce las metas de alto nivel del negocio y los requerimientos no funcionales abstractos en un catálogo priorizado de escenarios concretos.
+\subsection{Dependencias y Compromisos (\emph{Trade-offs}) entre Atributos}
 
-\subsection{Estructura Jerárquica del Utility Tree}
+Evaluar una arquitectura consiste en comprobar si una o varias soluciones candidatas satisfacen los QAs requeridos estableciendo un \textbf{equilibrio (\emph{QA trade-off})} entre atributos dependientes. Los atributos de calidad no son independientes entre sí: tocar una palanca de diseño suele mover varias agujas a la vez.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-  root/.style={rectangle, draw=primary, fill=primary!20, thick, rounded corners=2mm, minimum width=2.4cm, minimum height=0.9cm, align=center},
-  qaNode/.style={rectangle, draw=secondary, fill=secondary!20, thick, rounded corners=1.5mm, minimum width=2.8cm, minimum height=0.8cm, align=center},
-  subNode/.style={rectangle, draw=accent, fill=accent!20, thick, rounded corners=1mm, minimum width=2.6cm, minimum height=0.7cm, align=center},
-  scNode/.style={rectangle, draw=alertgreen, fill=bglight, thick, rounded corners=1mm, minimum width=4cm, align=left, inner sep=4pt},
-  arrow/.style={-{Stealth[scale=1.0]}, thick, color=textdark!70}
-]
-  \node[root] (root) at (0, 3) {\textbf{Utilidad Global}};
+\begin{tradeoff}{Tres Dependencias Clásicas entre Atributos de Calidad}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Si se incrementa el \emph{Throughput} $\implies$ sube la \emph{Latency} (tensión inversa):} Empujar un sistema cerca de su caudal máximo satura sus colas internas y eleva el tiempo que espera cada petición individual.
+  \item \textbf{Si se incrementa el \emph{Performance} $\implies$ sube el \emph{Cost} (tensión económica):} Reducir latencias y soportar más concurrencia suele requerir servidores más potentes, memorias caché distribuidas, réplicas en varias regiones o hardware especializado.
+  \item \textbf{Si baja la \emph{Modularity} $\implies$ baja la \emph{Maintainability} (dependencia positiva directa):} Un código poco modular y altamente acoplado hace que cada corrección de fallo o nueva funcionalidad sea lenta y propensa a romper otras partes del sistema.
+\end{enumerate}
+\end{tradeoff}
 
-  \node[qaNode] (perf) at (-4, 1.8) {\textbf{Performance}};
-  \node[qaNode] (sec) at (4, 1.8) {\textbf{Security}};
+\begin{intuicion}{¿Por qué al subir el caudal (\emph{throughput}) empeora la latencia?}
+Piense en la línea de cajas de un supermercado o en los carriles de una autopista. Si solo llegan $5$ clientes por hora, cada cliente pasa casi sin esperar (latencia mínima, caudal bajo). Si la tienda intenta exprimir al máximo las cajas atendiendo a $120$ clientes por hora (caudal alto), se forman colas inevitables delante de cada cajera y cada persona tarda mucho más desde que llega hasta que paga (latencia alta). En teoría de colas esta relación queda descrita por la \textbf{Ley de Little} ($L = \lambda W$, donde $L$ es el número de peticiones en el sistema, $\lambda$ la tasa de llegada o \emph{throughput} y $W$ la latencia media): cuando la utilización de un recurso supera el $70\text{--}80\%$, la latencia crece de forma no lineal hasta dispararse.
+\end{intuicion}
 
-  \node[subNode] (lat) at (-5.5, 0.4) {\scriptsize Data Latency};
-  \node[subNode] (thru) at (-2.5, 0.4) {\scriptsize Throughput};
-  \node[subNode] (cif) at (4, 0.4) {\scriptsize Cifrado Datos};
+\subsection{Métricas Profesionales de Producción: SRE, Percentiles y Disponibilidad}
 
-  \node[scNode] (sc1) at (-5.5, -1.2) {\scriptsize \textbf{SC-01 (H, M):} Latencia DB $< 200\text{ ms}$};
-  \node[scNode] (sc2) at (-2.5, -1.2) {\scriptsize \textbf{SC-02 (H, H):} $10.000\text{ tx/s}$ en login};
-  \node[scNode] (sc3) at (4, -1.2) {\scriptsize \textbf{SC-03 (M, L):} Cifrado AES-256 en reposo};
+En entornos reales de ingeniería del software y \textbf{SRE} (\emph{Site Reliability Engineering}, disciplina originada en Google que aplica ingeniería del software a la operación de sistemas), los atributos de calidad se gobiernan mediante tres instrumentos cuantitativos y modelos matemáticos rigurosos.
 
-  \draw[arrow] (root) -- (perf);
-  \draw[arrow] (root) -- (sec);
-  \draw[arrow] (perf) -- (lat);
-  \draw[arrow] (perf) -- (thru);
-  \draw[arrow] (sec) -- (cif);
-  \draw[arrow] (lat) -- (sc1);
-  \draw[arrow] (thru) -- (sc2);
-  \draw[arrow] (cif) -- (sc3);
-\end{tikzpicture}
-\caption{Desglose jerárquico de un Árbol de Utilidad (Utility Tree).}
-\label{fig:utility-tree}
-\end{figure}
+\subsubsection{SLI, SLO, SLA y Presupuesto de Error (\emph{Error Budget})}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{SLI (\emph{Service Level Indicator}):} Métrica cuantitativa concreta medida en el sistema (por ejemplo, «proporción de peticiones HTTP respondidas con éxito y en menos de $200\text{ ms}$»).
+  \item \textbf{SLO (\emph{Service Level Objective}):} Valor objetivo interno acordado sobre un SLI en una ventana temporal (por ejemplo, «el $99{,}9\%$ de las peticiones en los últimos $30\text{ días}$ cumplen el SLI»).
+  \item \textbf{SLA (\emph{Service Level Agreement}):} Contrato legal externo con el cliente que incluye penalizaciones económicas si se incumple un umbral (siempre algo más holgado que el SLO interno, por ejemplo $99{,}5\%$, para disponer de margen de reacción).
+  \item \textbf{Presupuesto de Error (\emph{Error Budget}):} Es el complemento del SLO ($100\% - \text{SLO}$). Un SLO de disponibilidad del $99{,}9\%$ en un mes de $30\text{ días}$ ($43\,200\text{ min}$) otorga un presupuesto de $43{,}2\text{ minutos}$ de fallo permitido. Mientras quede presupuesto, el equipo puede desplegar nuevas versiones rápido; si se agota, se congelan los lanzamientos y todo el esfuerzo se dedica a estabilizar la arquitectura.
+\end{itemize}
 
-\subsection{Matriz de Priorización de Escenarios \texorpdfstring{$(Importancia, Dificultad)$}{(Importancia, Dificultad)}}
+\subsubsection{Percentiles ($p50, p95, p99$) frente a la Media y Latencia de Cola (\emph{Tail Latency})}
+La media aritmética oculta los peores casos: si $99$ peticiones tardan $10\text{ ms}$ y $1$ tarda $2\,000\text{ ms}$, la media es apenas $29{,}9\text{ ms}$, pero uno de cada cien usuarios sufre una espera inaceptable. Por ello, los ingenieros especifican \textbf{percentiles}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{$p50$ (mediana):} el $50\%$ de las peticiones terminan por debajo de ese tiempo (experiencia típica).
+  \item \textbf{$p95$ y $p99$:} el $95\%$ o el $99\%$ de las peticiones terminan por debajo de ese umbral, capturando la \textbf{latencia de cola (\emph{tail latency})}.
+\end{itemize}
 
-En un sistema real pueden definirse fácilmente entre 30 y 80 escenarios. Dado que los recursos y el tiempo del equipo son finitos, es imposible analizar todos los escenarios con el mismo rigor. El Utility Tree introduce una **priorización bidimensional** asignando un par de letras $(H, M, L) \in \{\text{High}, \text{Medium}, \text{Low}\}$:
+En arquitecturas distribuidas de microservicios con llamadas en abanico (\textbf{\emph{fan-out}}, donde una petición del usuario necesita consultar en paralelo a $N$ servicios internos y esperar a todos antes de responder), la latencia de cola se amplifica de forma dramática. Si cada servicio tiene una probabilidad del $99\%$ de responder rápido (solo un $1\%$ supera $p99$) y son independientes, la probabilidad de que el usuario sufra al menos una respuesta lenta al invocar $N = 10$ servicios es:
+\[
+P(\text{al menos 1 servicio lento}) = 1 - (1 - 0{,}01)^{10} = 1 - 0{,}99^{10} \approx 0{,}0956 \approx 9{,}6\%.
+\]
+Con $N = 50$ llamadas internas en paralelo, esa probabilidad se dispara a $1 - 0{,}99^{50} \approx 39{,}5\%$: casi cuatro de cada diez usuarios experimentarían la latencia del percentil $p99$.
 
+\subsubsection{Cálculo Matemático de Disponibilidad, «Los Nueves» y RTO/RPO}
+La disponibilidad en estado estacionario $A$ se calcula a partir del \textbf{MTBF} (\emph{Mean Time Between Failures}, tiempo medio entre fallos) y del \textbf{MTTR} (\emph{Mean Time To Repair/Recover}, tiempo medio de reparación):
 \begin{equation}
-\mathbf{Prioridad} = (\text{\textbf{Importancia para el Negocio}}, \text{\textbf{Dificultad Técnica de Implementación}})
+A = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}
+\label{eq:disponibilidad}
 \end{equation}
+La Ecuación~\eqref{eq:disponibilidad} demuestra una lección clave de ingeniería moderna: cuando es muy caro evitar que el hardware falle (aumentar MTBF), la forma más rentable de disparar la disponibilidad es automatizar la recuperación para reducir el MTTR de horas a segundos. La Tabla~\ref{tab:disponibilidad-nueves} traduce los niveles habituales («los nueves») a tiempos máximos de caída admisibles.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{l c p{8cm}}
+\begin{tabularx}{\textwidth}{l c c >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Nivel («Nueves»)} & \textbf{Disponibilidad} & \textbf{Caída máx.\ / año} & \textbf{Caída máx.\ / mes (30 d) y contexto típico} \\
+\midrule
+Dos nueves & $99\%$ & $3{,}65\text{ días}$ & $7{,}2\text{ horas}$ -- Aplicaciones internas o herramientas batch. \\
+Tres nueves & $99{,}9\%$ & $8{,}76\text{ horas}$ & $43{,}2\text{ minutos}$ -- Servicios web corporativos y SaaS estándar. \\
+Cuatro nueves & $99{,}99\%$ & $52{,}6\text{ minutos}$ & $4{,}32\text{ minutos}$ -- Comercio electrónico crítico y banca minorista. \\
+Cinco nueves & $99{,}999\%$ & $5{,}26\text{ minutos}$ & $25{,}9\text{ segundos}$ -- Telecomunicaciones, pagos globales, infraestructuras críticas. \\
+\bottomrule
+\end{tabularx}
+\caption{Tabla de disponibilidad («los nueves») y presupuestos máximos de inactividad.}
+\label{tab:disponibilidad-nueves}
+\end{table}
+
+Al componer varios componentes arquitectónicos con disponibilidades $A_1, A_2, \dots, A_n$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Dependencia en serie} (si falla cualquiera, cae el servicio): $A_{\text{serie}} = \prod_{i=1}^{n} A_i$. Dos componentes en serie con $A = 99\%$ producen solo $0{,}99 \times 0{,}99 = 98{,}01\%$.
+  \item \textbf{Redundancia en paralelo} (el servicio sigue activo mientras sobreviva al menos una réplica): $A_{\text{paralelo}} = 1 - \prod_{i=1}^{n}(1 - A_i)$. Dos nodos independientes de $99\%$ en paralelo elevan la disponibilidad a $1 - (0{,}01)^2 = 99{,}99\%$.
+\end{itemize}
+Por último, ante desastres mayores se especifican dos métricas complementarias: el \textbf{RTO} (\emph{Recovery Time Objective}, tiempo máximo tolerable para restablecer el servicio) y el \textbf{RPO} (\emph{Recovery Point Objective}, antigüedad máxima tolerable de los datos perdidos medida desde la última copia sincronizada).
+
+\subsection{Tácticas Arquitectónicas frente a Patrones (Bass, Clements y Kazman)}
+
+¿Cómo se construye realmente una arquitectura capaz de cumplir los escenarios cuantitativos? Mediante \textbf{tácticas arquitectónicas}. Conviene no confundir una táctica con un patrón:
+\begin{itemize}[leftmargin=1.5em]
+  \item Una \textbf{Táctica Arquitectónica} es una decisión de diseño atómica y elemental enfocada a controlar la respuesta ante el estímulo de \textbf{un único atributo de calidad} (por ejemplo, añadir una caché para reducir latencia o un latido \emph{heartbeat} para detectar un nodo caído).
+  \item Un \textbf{Patrón Arquitectónico} (como microservicios, capas o publicador-suscriptor) es una estructura compuesta que \textbf{empaqueta varias tácticas a la vez} y, precisamente por combinar varias decisiones, introduce \emph{trade-offs} entre múltiples QAs.
+\end{itemize}
+
+La Tabla~\ref{tab:tacticas-calidad} resume el catálogo práctico de tácticas de Bass, Clements y Kazman que todo ingeniero debe reconocer al proponer o auditar arquitecturas.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{2.3cm} p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Atributo (QA)} & \textbf{Familia de Tácticas} & \textbf{Tácticas Concretas de Ingeniería} \\
+\midrule
+\multirow{3}{*}{\textbf{Disponibilidad}} & Detección de fallos & \emph{Ping/Echo}, \emph{Heartbeat} (latido periódico), monitorización de excepciones, \emph{watchdog}. \\
+ & Recuperación de fallos & Redundancia activa/pasiva, \emph{failover} automático, reintentos con espera exponencial, \emph{rollback}, puntos de control. \\
+ & Prevención de fallos & Eliminación controlada de servicio, \emph{Circuit Breaker} (cortacircuitos), transacciones atómicas, aislamiento (\emph{bulkhead}). \\
+\midrule
+\multirow{3}{*}{\textbf{Rendimiento}} & Control de demanda & Limitación de tasa (\emph{rate limiting}), priorización de peticiones, reducción de sobrecarga computacional. \\
+ & Gestión de recursos & Concurrencia / paralelismo, \textbf{caché} en memoria, réplicas de lectura, \emph{connection pooling} (reutilización de conexiones). \\
+ & Arbitraje de recursos & Planificación por prioridades, balanceo de carga (\emph{load balancing}), colas asíncronas. \\
+\midrule
+\multirow{3}{*}{\textbf{Seguridad}} & Resistir ataques & Autenticación multifactor, autorización basada en roles (RBAC), \textbf{cifrado en tránsito} (TLS sobre la red) y \textbf{cifrado en reposo} (datos almacenados en disco), validación de entradas. \\
+ & Detectar ataques & Detección de intrusiones (IDS/WAF), auditoría y registro inmutable de eventos (\emph{audit logs}). \\
+ & Reaccionar y recuperar & Revocación de credenciales, bloqueo de cuentas/IP, restauración desde copias limpias. \\
+\midrule
+\multirow{3}{*}{\textbf{Modificabilidad}} & Reducir tamaño del módulo & División de módulos por responsabilidad única (\emph{split module}). \\
+ & Aumentar cohesión & Incrementar coherencia semántica, encapsular detalles variables. \\
+ & Reducir acoplamiento & Ocultación de información, uso de \textbf{intermediarios / adaptadores}, interfaces estables, inyección de dependencias, configuración externa. \\
+\bottomrule
+\end{tabularx}
+\caption{Catálogo práctico de Tácticas Arquitectónicas por Atributo de Calidad (Bass, Clements y Kazman).}
+\label{tab:tacticas-calidad}
+\end{table}
+
+% ==============================================================================
+% SECCIÓN 5: EL ÁRBOL DE UTILIDAD (UTILITY TREE)
+% ==============================================================================
+\section{Construcción y Priorización con el Árbol de Utilidad (\emph{Utility Tree})}
+\label{sec:utility-tree}
+
+El \textbf{Árbol de Utilidad (\emph{Utility Tree})} es la herramienta estructural que traduce las metas abstractas de negocio y los deseos de calidad en una jerarquía concreta y priorizada de escenarios verificables.
+
+\subsection{Los 8 Pasos de Construcción y Evaluación del Utility Tree}
+
+La aplicación sistemática del \emph{Utility Tree} en la evaluación de arquitecturas sigue ocho pasos encadenados:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Definir los QAs} a partir de los deseos de calidad del cliente y los RNF iniciales.
+  \item \textbf{Construir el \emph{Utility Tree}} descomponiendo cada QA en sub-atributos y apoyándose en taxonomías aceptadas (como ISO/IEC 25010).
+  \item \textbf{Definir escenarios de uso concretos} para cada atributo y parte del sistema a evaluar, incluyendo siempre valores cuantitativos medibles.
+  \item \textbf{Priorizar y ordenar los escenarios (\emph{ranking})} en función de su relevancia y complejidad.
+  \item \textbf{Evaluar los escenarios para cada QA} empleando \textbf{simulaciones, fórmulas analíticas} o prototipos de prueba.
+  \item \textbf{Utilizar tácticas arquitectónicas} para guiar el análisis y proponer mejoras (no son estrictamente obligatorias, pero sí muy deseables).
+  \item \textbf{Seleccionar los escenarios mejores o más adecuados} tras contrastar los resultados obtenidos.
+  \item \textbf{Seleccionar las soluciones de diseño} (toma formal de la decisión arquitectónica) basándose en la evidencia recogida durante la evaluación.
+\end{enumerate}
+
+\subsection{Estructura Jerárquica del Utility Tree}
+
+La raíz del árbol representa la \textbf{Utilidad Global} del sistema, de la cual cuelgan los atributos de calidad (nivel 1), sus refinamientos en sub-atributos (nivel 2) y, finalmente, las hojas constituidas por escenarios numerados y priorizados, tal como muestra la Figura~\ref{fig:utility-tree}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  root/.style={rectangle, draw=primary, fill=primary!18, thick, rounded corners=2mm, minimum width=3.2cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+  qaNode/.style={rectangle, draw=secondary, fill=secondary!18, thick, rounded corners=1.5mm, minimum width=3.0cm, minimum height=0.75cm, align=center, font=\footnotesize\bfseries},
+  subNode/.style={rectangle, draw=accent, fill=accent!18, thick, rounded corners=1.2mm, minimum width=2.9cm, minimum height=0.68cm, align=center, font=\scriptsize\bfseries},
+  scNode/.style={rectangle, draw=alertgreen, fill=bglight, thick, rounded corners=1.2mm, text width=4.25cm, minimum height=1.15cm, align=left, inner sep=4pt, font=\scriptsize},
+  arrow/.style={-{Stealth[scale=0.95]}, thick, color=textdark!75}
+]
+  \node[root] (root) at (0, 3.4) {Utilidad Global};
+
+  \node[qaNode] (perf) at (-2.55, 2.0) {Performance};
+  \node[qaNode] (sec) at (5.1, 2.0) {Security};
+
+  \node[subNode] (lat) at (-5.1, 0.55) {Data Latency};
+  \node[subNode] (thru) at (0.0, 0.55) {Throughput};
+  \node[subNode] (cif) at (5.1, 0.55) {Confidencialidad};
+
+  \node[scNode] (sc1) at (-5.1, -1.25) {\textbf{SC-01 (H, M):}\\Latencia máxima de consulta en BD de clientes $\le 200\text{ ms}$.};
+  \node[scNode] (sc2) at (0.0, -1.25) {\textbf{SC-02 (H, H):}\\Soportar $10\,000\text{ tx/s}$ sostenidas en el servicio de autenticación.};
+  \node[scNode] (sc3) at (5.1, -1.25) {\textbf{SC-03 (M, L):}\\Cifrado AES-256 en reposo ($1\text{ GB}$ en $\le 6\text{ s}$).};
+
+  \draw[arrow] (root.south) -- ++(0,-0.25) -| (perf.north);
+  \draw[arrow] (root.south) -- ++(0,-0.25) -| (sec.north);
+  \draw[arrow] (perf.south) -- ++(0,-0.25) -| (lat.north);
+  \draw[arrow] (perf.south) -- ++(0,-0.25) -| (thru.north);
+  \draw[arrow] (sec.south) -- (cif.north);
+  \draw[arrow] (lat.south) -- (sc1.north);
+  \draw[arrow] (thru.south) -- (sc2.north);
+  \draw[arrow] (cif.south) -- (sc3.north);
+\end{tikzpicture}
+\caption{Desglose jerárquico de un Árbol de Utilidad (\emph{Utility Tree}) con escenarios priorizados.}
+\label{fig:utility-tree}
+\end{figure}
+
+\subsection{Matriz de Priorización \texorpdfstring{$(\text{Importancia}, \text{Dificultad})$}{(Importancia, Dificultad)}}
+
+Un sistema real genera fácilmente entre $30$ y $80$ escenarios. Como el tiempo de evaluación es limitado, el \emph{Utility Tree} aplica una \textbf{priorización bidimensional} asignando a cada escenario un par ordenado perteneciente a $\{H, M, L\}^2$ (\emph{High}, \emph{Medium}, \emph{Low}):
+\begin{equation}
+\text{Prioridad} = (\text{Importancia para el Negocio},\; \text{Dificultad Técnica}) \in \{H, M, L\}^2
+\label{eq:prioridad-ut}
+\end{equation}
+Es fundamental respetar la separación de responsabilidades al puntuar la Ecuación~\eqref{eq:prioridad-ut}:
+\begin{itemize}[leftmargin=1.5em]
+  \item La \textbf{primera letra (Importancia)} la asignan los \textbf{clientes y responsables de negocio}, pues son quienes conocen el valor comercial de cada escenario.
+  \item La \textbf{segunda letra (Dificultad técnica o riesgo de consecución)} la asignan los \textbf{arquitectos de software}, ya que conocen la complejidad técnica real de satisfacerlo.
+\end{itemize}
+
+La Tabla~\ref{tab:matriz-prioridades} clasifica los \textbf{nueve cuadrantes completos} de la matriz $\{H, M, L\}^2$ y la acción recomendada durante una evaluación arquitectónica.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l c >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Categoría} & \textbf{Vector} & \textbf{Acción del Equipo de Evaluación (ATAM)} \\
 \midrule
-\textbf{Críticos} & \textcolor{alertred}{\textbf{(H, H)}} & \textbf{Máxima prioridad absoluta.} Escenarios cruciales para el negocio y de altísima complejidad técnica. Se analizan primero y en profundidad. \\
+\textbf{Críticos} & \textcolor{alertred}{\textbf{(H, H)}} & \textbf{Máxima prioridad absoluta.} Vitales para el negocio y muy difíciles de lograr; se analizan primero y con el máximo rigor. \\
 \addlinespace
-\textbf{Importantes} & \textcolor{accent}{\textbf{(H, M)}} & \textbf{Alta prioridad.} Esenciales para el negocio y con dificultad media. \\
+\textbf{Importantes} & \textcolor{accent}{\textbf{(H, M)}} & \textbf{Alta prioridad.} Muy relevantes para el negocio y con complejidad técnica intermedia; se analizan inmediatamente después de los $(H, H)$. \\
 \addlinespace
-\textbf{Riesgo Técnico} & \textcolor{secondary}{\textbf{(M, H)}} & Interés moderado para el negocio pero técnicamente desafiantes. Requieren vigilancia. \\
+\textbf{Riesgo Técnico} & \textcolor{secondary}{\textbf{(M, H)}} & Importancia moderada para negocio pero técnicamente exigentes; requieren revisión para evitar sorpresas costosas. \\
 \addlinespace
-\textbf{Secundarios} & \textbf{(M, M), (L, H)} & Se evalúan si sobra tiempo en el taller o mediante pruebas automatizadas secundarias. \\
+\textbf{Alto Valor / Fáciles} & \textbf{(H, L)} & Esenciales para negocio pero técnicamente sencillos de garantizar; se verifican con rapidez para confirmar que son No-Riesgos. \\
 \addlinespace
-\textbf{Baja Prioridad} & \textbf{(L, L), (M, L)} & No justifican un análisis profundo durante la evaluación arquitectónica. \\
+\textbf{Secundarios} & \textbf{(M, M), (L, H)} & Se analizan si queda tiempo disponible tras resolver los escenarios críticos, o mediante verificación técnica auxiliar. \\
+\addlinespace
+\textbf{Baja Prioridad} & \textbf{(M, L), (L, M), (L, L)} & Impacto o dificultad reducidos; no justifican consumir tiempo de discusión en el taller de evaluación arquitectónica. \\
 \bottomrule
 \end{tabularx}
-\caption{Matriz de priorización de escenarios en el Utility Tree.}
+\caption{Matriz completa de los 9 cuadrantes de priorización del \emph{Utility Tree}.}
 \label{tab:matriz-prioridades}
 \end{table}
 
 % ==============================================================================
-% SECCIÓN 5: EL MÉTODO ATAM
+% SECCIÓN 6: PANORAMA DE MÉTODOS DE EVALUACIÓN ARQUITECTÓNICA
+% ==============================================================================
+\section{Panorama de Métodos de Evaluación Arquitectónica}
+\label{sec:otros-metodos}
+
+Antes de profundizar en el método de referencia de la asignatura (ATAM), conviene situarlo dentro del ecosistema de metodologías de evaluación de arquitecturas software desarrolladas tanto por el SEI como por consorcios industriales. La Tabla~\ref{tab:metodos-evaluacion} compara los siete métodos fundamentales.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{1.6cm} p{3.1cm} p{2.3cm} p{2.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Método} & \textbf{Nombre Completo} & \textbf{Fase del Ciclo} & \textbf{QAs Objetivo} & \textbf{Enfoque y Relación con ATAM} \\
+\midrule
+\textbf{ATAM} & \emph{Architecture Tradeoff Analysis Method} & Diseño temprano / previo a codificar & Múltiples QAs y sus \emph{trade-offs} & Estándar de referencia del SEI; detecta riesgos, puntos sensibles y compromisos entre QAs. \\
+\addlinespace
+\textbf{SAAM} & \emph{Software Architecture Analysis Method} & Diseño temprano & Modificabilidad (y funcionalidad) & Precursor directo de ATAM (Kazman et al., 1994); evalúa el impacto de escenarios de cambio sobre módulos. \\
+\addlinespace
+\textbf{ARID} & \emph{Active Reviews for Intermediate Designs} & Diseño parcial / intermedio & Idoneidad y usabilidad del diseño & Combina revisiones activas de diseño con escenarios de ATAM para evaluar un subsistema antes de terminar la arquitectura global. \\
+\addlinespace
+\textbf{SARA} & \emph{Software Architecture Review and Assessment} & Cualquier hito arquitectónico & Múltiples QAs (marco general) & Marco neutral de consenso industrial que estandariza el proceso y los informes de auditoría arquitectónica. \\
+\addlinespace
+\textbf{CBAM} & \emph{Cost Benefit Analysis Method} & Posterior a ATAM & QAs + Retorno económico (ROI) & Extensión económica del SEI sobre ATAM: cuantifica utilidad frente a coste monetario para elegir qué estrategias financiar. \\
+\addlinespace
+\textbf{SBAR} & \emph{Scenario-Based Architecture Reengineering} & Reingeniería / mantenimiento & Múltiples QAs (evolución) & Evalúa arquitecturas existentes mediante escenarios, simulaciones y modelos matemáticos para guiar su rediseño. \\
+\addlinespace
+\textbf{PASA} & \emph{Performance Assessment of Software Architectures} & Diseño o evolución & Rendimiento (\emph{Performance}) & Especializado en detectar anti-patrones de rendimiento y estimar tiempos de respuesta mediante ingeniería de prestaciones (SPE). \\
+\bottomrule
+\end{tabularx}
+\caption{Comparativa de los principales métodos de evaluación de arquitecturas software.}
+\label{tab:metodos-evaluacion}
+\end{table}
+
+\begin{ejemplo}{Aplicación Numérica de CBAM: Utilidad frente a Coste (ROI)}
+Supongamos que, tras un taller ATAM, el equipo identifica dos estrategias arquitectónicas candidatas para reducir la latencia de lectura del catálogo:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Estrategia A (Caché distribuida + réplica de lectura):} Aporta un beneficio ponderado de utilidad de $84\text{ puntos}$ con un coste estimado de implementación e infraestructura de $20\,000\text{ EUR}$. Su retorno de inversión es $\text{ROI}_A = 84 / 20 = 4{,}2\text{ puntos por cada } 1\,000\text{ EUR}$.
+  \item \textbf{Estrategia B (Migrar toda la BD a un motor comercial de gama alta):} Aporta una utilidad ligeramente mayor ($96\text{ puntos}$), pero exige un coste de $80\,000\text{ EUR}$. Su retorno es $\text{ROI}_B = 96 / 80 = 1{,}2\text{ puntos por cada } 1\,000\text{ EUR}$.
+\end{itemize}
+Gracias a CBAM, dirección y arquitectura constatan objetivamente que la \textbf{Estrategia A} ofrece una relación beneficio-coste $3{,}5$ veces superior, justificando su adopción prioritaria.
+\end{ejemplo}
+
+% ==============================================================================
+% SECCIÓN 7: EL MÉTODO ATAM
 % ==============================================================================
 \section{El Método ATAM (\emph{Architecture Tradeoff Analysis Method})}
 \label{sec:metodo-atam}
 
-Creado por Rick Kazman, Mark Klein y Paul Clements en el Software Engineering Institute (SEI) de la Universidad Carnegie Mellon, el método **ATAM** es el estándar de referencia mundial para evaluar arquitecturas de software en sectores de alta exigencia (automoción, aeroespacial, financiero, defensa y telecomunicaciones).
+\begin{historia}{Origen y Adopción Industrial de ATAM}
+Desarrollado a finales de los años noventa por Rick Kazman, Mark Klein y Paul Clements en el \emph{Software Engineering Institute} (SEI) de la Universidad Carnegie Mellon, ATAM nació para superar la limitación de SAAM (centrado en un solo atributo) y evaluar cómo interactúan simultáneamente múltiples QAs. Lleva décadas aplicándose con éxito en sectores de altísima exigencia —\textbf{automoción, financiero, defensa y telecomunicaciones}— y es uno de los métodos de evaluación arquitectónica más empleados del mundo.
+\end{historia}
+
+El objetivo central de ATAM no es asignar una nota numérica a una arquitectura, sino \textbf{asesorar sobre las consecuencias de decisiones arquitectónicas alternativas en el contexto de los atributos de calidad}, exponiendo sus riesgos, fortalezas y tensiones antes de invertir millones en su desarrollo.
 
 \subsection{Los Cuatro Hallazgos Cardinales de ATAM}
 
-El objetivo fundamental de ATAM no es emitir una calificación numérica del software, sino descubrir y documentar formalmente cuatro tipos de hallazgos en el diseño:
+Todo análisis ATAM cristaliza en cuatro tipos formales de hallazgos:
 
-\begin{definicion}{Hallazgos Cardinales de ATAM}
+\begin{definicion}{Hallazgos Cardinales de ATAM y Relación Formal del SEI}
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Riesgo (\emph{Risk}):} Una decisión arquitectónica que no ha sido suficientemente analizada o justificada y que puede comprometer gravemente la consecución de un atributo de calidad requerido.
-  \item \textbf{No-Riesgo (\emph{Non-Risk}):} Una decisión arquitectónica sólida y bien fundamentada que garantiza que el atributo de calidad asociado se cumplirá holgadamente.
-  \item \textbf{Punto de Sensibilidad (\emph{Sensitivity Point}):} Un componente, propiedad o parámetro de la arquitectura en el cual un cambio minúsculo produce una alteración desproporcionada en un atributo de calidad.
-  \item \textbf{Compromiso (\emph{Trade-off}):} Una decisión de diseño que actúa simultáneamente sobre dos o más atributos de calidad contrapuestos, mejorando uno a costa de degradar otro.
+  \item \textbf{Riesgo (\emph{Risk}):} Una decisión arquitectónica (o ausencia de decisión) no suficientemente analizada que puede provocar problemas graves y comprometer la consecución de un QA requerido.
+  \item \textbf{No-Riesgo (\emph{Non-Risk}):} Una decisión arquitectónica sólida, explícita y bien fundamentada bajo unas hipótesis claras que hace razonable el cumplimiento del QA asociado.
+  \item \textbf{Punto de Sensibilidad (\emph{Sensitivity Point}):} Una propiedad, parámetro o componente de la arquitectura donde un cambio pequeño produce una diferencia significativa en al menos un atributo de calidad.
+  \item \textbf{Compromiso (\emph{Trade-off}):} Una propiedad arquitectónica que afecta simultáneamente a \textbf{dos o más atributos de calidad en direcciones opuestas} (mejora uno a costa de degradar otro). \textbf{Relación formal del SEI:} \emph{todo Trade-off es, por definición, un Punto de Sensibilidad que impacta sobre $\ge 2$ QAs con signos contrarios}.
 \end{enumerate}
 \end{definicion}
 
-\begin{ejemplo}{Ejemplos Reales de Hallazgos en ATAM}
+\begin{ejemplo}{Ejemplos Introductorios de Objetivos ATAM}
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Riesgo:} \emph{<<Las reglas para escribir módulos de lógica de negocio en la capa 2 del estilo de 3 capas no están articuladas formalmente. Esto podría provocar duplicación de código comprometiendo la modificabilidad de la capa 3>>}.
-  \item \textbf{No-Riesgo:} \emph{<<Asumiendo una tasa de llegada de 1 mensaje por segundo y un tiempo de cómputo inferior a $30\text{ ms}$, la existencia de un hilo prioritario garantiza que el plazo límite de 1 segundo se cumplirá con certeza matemática>>}.
-  \item \textbf{Punto de Sensibilidad:} \emph{<<El rendimiento de todo el sistema de pedidos es altamente sensible a la fiabilidad del Message Broker: a partir de $1.000\text{ mensajes/s}$, cualquier retardo en el cluster Kafka colapsa los servicios subordinados>>}.
-  \item \textbf{Compromiso (\emph{Trade-off}):} \emph{<<Si incrementamos la longitud de clave a AES-256 para maximizar la Seguridad en la codificación de vídeo en streaming, se reduce drásticamente el Rendimiento del microcontrolador o bien se dispara el Coste del hardware requerido>>}.
+  \item \textbf{Riesgo:} «Si falla el módulo de pago seleccionado, el sistema deja de permitir compras \emph{on-line}» (ausencia de redundancia o proveedor de respaldo).
+  \item \textbf{Punto de Sensibilidad (\emph{Sensitivity Point}):} «El Sistema de Comunicaciones es clave en la arquitectura del sistema» (una pequeña degradación en su ancho de banda o fiabilidad impacta drásticamente en el rendimiento global).
+  \item \textbf{Compromiso (\emph{Trade-off}):} «Si aumentamos las prestaciones de la base de datos, se incrementa el coste económico del sistema» (tensión directa entre \emph{Performance} y \emph{Cost}).
 \end{itemize}
 \end{ejemplo}
 
-\subsection{Roles y Actores en el Proceso ATAM}
+\subsection{Roles y Actores en una Evaluación ATAM}
 
-Un taller de evaluación ATAM requiere la participación coordinada de tres grupos:
+Una sesión ATAM bien estructurada suele durar entre \textbf{2 y 3 días} y exige roles claramente diferenciados para evitar debates improductivos. La Tabla~\ref{tab:roles-atam} detalla los seis roles definidos en la metodología junto con la participación técnica de los arquitectos del sistema.
 
 \begin{table}[htbp]
 \centering
-\small
-\begin{tabularx}{\textwidth}{l p{4.5cm} X}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{2.3cm} p{3.4cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Rol en ATAM} & \textbf{Composición / Perfil} & \textbf{Responsabilidad Principal} \\
+\textbf{Grupo} & \textbf{Rol Específico} & \textbf{Responsabilidad Principal en el Taller ATAM} \\
 \midrule
-\textbf{Clientes y Stakeholders} & Directores de negocio, usuarios finales, responsables de producto, operadores. & Presentar las metas comerciales, restricciones del mercado y definir la importancia de los escenarios. \\
+\textbf{Proyecto evaluado} & \textbf{Clientes y \emph{Stakeholders}} & Presentar los objetivos de negocio, las metas de calidad del sistema y asignar la importancia de los escenarios. \\
 \addlinespace
-\textbf{Arquitectos de Software} & Diseñadores técnicos del sistema, arquitectos de software, líderes técnicos. & Presentar la arquitectura propuesta, justificar las decisiones de diseño y responder a los escenarios planteados. \\
-\addlinespace
-\textbf{Equipo Evaluador ATAM} & Especialistas externos e independientes: \emph{Moderador, Redactor de escenarios, Controlador de tiempo, Monitor del proceso, Entrevistador}. & Facilitar las dinámicas, cuestionar asunciones implícitas, construir el Utility Tree y redactar el informe técnico final. \\
+\textbf{Proyecto evaluado} & \textbf{Arquitectos del Sistema} & Exponer la arquitectura existente o propuesta, sus restricciones técnicas y defender cómo responde a los escenarios. \\
+\midrule
+\multirow{5}{2.3cm}{\textbf{Equipo Evaluador ATAM} (independiente)} & \textbf{Moderador} & Supervisar y moderar las discusiones largas para mantener el foco y asegurar que el proceso completo dure \textbf{2--3 días}. \\
+\cmidrule(l){2-3}
+ & \textbf{Redactor de Escenarios} & Miembro del equipo ATAM encargado de capturar, normalizar y redactar los escenarios propuestos durante las sesiones. \\
+\cmidrule(l){2-3}
+ & \textbf{Controlador de Tiempo} & Vigilar estrictamente el tiempo asignado a la discusión de cada escenario y paso para evitar estancamientos. \\
+\cmidrule(l){2-3}
+ & \textbf{Monitor / Observador del Proceso} & Observar que se cumplen rigurosamente los pasos de ATAM, registrar incidencias metodológicas y proponer cómo mejorar el proceso. \\
+\cmidrule(l){2-3}
+ & \textbf{Entrevistador de Usuarios} & Lanzar preguntas y plantear problemas reales a los usuarios y \emph{stakeholders} para descubrir qué aspectos de calidad son más importantes. \\
 \bottomrule
 \end{tabularx}
-\caption{Roles y responsabilidades de los participantes en una evaluación ATAM.}
+\caption{Roles y responsabilidades detalladas de los participantes en una evaluación ATAM.}
 \label{tab:roles-atam}
 \end{table}
 
-\subsection{Las Fases y los 9 Pasos Secuenciales de ATAM}
+\subsection{Fases, Subfases y Secuencia de los Nueve Pasos}
 
-El método ATAM se estructura en dos fases operacionales que abarcan nueve pasos formales:
+El método ATAM organiza sus \textbf{9 pasos} en \textbf{2 fases} operacionales y \textbf{4 subfases} claramente diferenciadas, representadas en la Figura~\ref{fig:atam-pasos}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Fase I (Pasos 1--6):} Se desarrolla con \textbf{grupos pequeños} (equipo ATAM, clientes clave y arquitectos) y mediante \textbf{interacción informal}. Comprende dos subfases: \textbf{Presentación} (Pasos 1--3) e \textbf{Investigación y Análisis} (Pasos 4--6).
+  \item \textbf{Fase II (Pasos 7--9):} Involucra a \textbf{grupos más grandes} (incorporando a todos los \emph{stakeholders}: usuarios, operadores, mantenedores, desarrolladores) con el foco puesto en \textbf{recapitular, validar y elaborar la documentación final}. Comprende dos subfases: \textbf{Testing} (Pasos 7--8) y \textbf{Reporting} (Paso 9).
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  stepBox/.style={rectangle, draw=primary, fill=bglight, thick, rounded corners=2mm, minimum width=10.5cm, minimum height=0.65cm, align=left, inner sep=4pt},
-  arrow/.style={-{Stealth[scale=1.0]}, thick, color=secondary}
+  stepBox/.style={rectangle, draw=primary, fill=bglight, thick, rounded corners=1.8mm, text width=9.4cm, minimum height=0.68cm, align=left, inner sep=4.5pt, font=\footnotesize},
+  arrow/.style={-{Stealth[scale=0.95]}, thick, color=secondary},
+  subLabel/.style={font=\scriptsize\bfseries, align=center},
+  phaseLabel/.style={font=\footnotesize\bfseries, align=center}
 ]
-  % Fase I
-  \node[stepBox, fill=primary!15] (s1) at (0, 4.5) {\textbf{Paso 1:} Presentación del Método ATAM (explicar fases y roles a los asistentes)};
-  \node[stepBox, fill=primary!15] (s2) at (0, 3.7) {\textbf{Paso 2:} Presentación de los Objetivos de Negocio (contexto, metas y drivers clave)};
-  \node[stepBox, fill=primary!15] (s3) at (0, 2.9) {\textbf{Paso 3:} Presentación de la Arquitectura (estilos, capas, diagramas C\&C)};
-  \node[stepBox, fill=secondary!15] (s4) at (0, 2.1) {\textbf{Paso 4:} Identificación de Aproximaciones Arquitectónicas (estilos y patrones usados)};
-  \node[stepBox, fill=secondary!15] (s5) at (0, 1.3) {\textbf{Paso 5:} Construcción del Utility Tree (desglose jerárquico y priorización H/M/L)};
-  \node[stepBox, fill=secondary!15] (s6) at (0, 0.5) {\textbf{Paso 6:} Análisis de Aproximaciones Arquitectónicas (extracción de riesgos y trade-offs)};
+  % Subfase Presentacion (1-3)
+  \node[stepBox, fill=primary!12] (s1) {\textbf{Paso 1 -- Presentación de ATAM:} explicar método, fases, duración y roles.};
+  \node[stepBox, fill=primary!12, below=0.22cm of s1] (s2) {\textbf{Paso 2 -- Objetivos de Negocio:} contexto, RF/RNF de alto nivel y deseos por parte.};
+  \node[stepBox, fill=primary!12, below=0.22cm of s2] (s3) {\textbf{Paso 3 -- Presentar la Arquitectura:} vistas, restricciones HW/SW, sistemas externos y estilos.};
 
-  % Fase II
-  \node[stepBox, fill=accent!20] (s7) at (0, -0.6) {\textbf{Paso 7:} Brainstorming y Priorización de Escenarios (votación con stakeholders)};
-  \node[stepBox, fill=accent!20] (s8) at (0, -1.4) {\textbf{Paso 8:} Volver a Analizar Aproximaciones Arquitectónicas (validar contra escenarios votados)};
-  \node[stepBox, fill=alertgreen!20] (s9) at (0, -2.2) {\textbf{Paso 9:} Presentación de Resultados y Reporte Final (riesgos, trade-offs, recomendaciones)};
+  % Subfase Investigacion y Analisis (4-6)
+  \node[stepBox, fill=secondary!14, below=0.46cm of s3] (s4) {\textbf{Paso 4 -- Identificar Aproximaciones:} partes medibles y $\ge 2$ alternativas por QA.};
+  \node[stepBox, fill=secondary!14, below=0.22cm of s4] (s5) {\textbf{Paso 5 -- Construir el Utility Tree:} QAs, escenarios numerados (SC1...) y prioridad $(H/M/L)^2$.};
+  \node[stepBox, fill=secondary!14, below=0.22cm of s5] (s6) {\textbf{Paso 6 -- Analizar Aproximaciones:} arquitecturas parciales, riesgos, no-riesgos, \emph{sensitivity points} y \emph{trade-offs}.};
 
-  \draw[arrow] (s1) -- (s2);
-  \draw[arrow] (s2) -- (s3);
-  \draw[arrow] (s3) -- (s4);
-  \draw[arrow] (s4) -- (s5);
-  \draw[arrow] (s5) -- (s6);
-  \draw[arrow] (s6) -- (s7);
-  \draw[arrow] (s7) -- (s8);
-  \draw[arrow] (s8) -- (s9);
+  % Subfase Testing (7-8)
+  \node[stepBox, fill=accent!18, below=0.62cm of s6] (s7) {\textbf{Paso 7 -- Selección y Priorización de Escenarios:} \emph{brainstorming}, votación y selección (verde/rojo).};
+  \node[stepBox, fill=accent!18, below=0.22cm of s7] (s8) {\textbf{Paso 8 -- Re-analizar Aproximaciones:} contrastar escenarios elegidos o nuevos contra el diseño.};
 
-  \node[left] at (-5.4, 2.5) {\rotatebox{90}{\textbf{\textcolor{primary}{FASE I: Análisis Técnico}}}};
-  \node[left] at (-5.4, -1.4) {\rotatebox{90}{\textbf{\textcolor{accent}{FASE II: Stakeholders}}}};
+  % Subfase Reporting (9)
+  \node[stepBox, fill=alertgreen!16, below=0.46cm of s8] (s9) {\textbf{Paso 9 -- Presentar Resultados:} documentar todo y mostrar nueva arquitectura modificada respecto al Paso 3.};
+
+  % Flechas secuenciales
+  \foreach \i/\j in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6, s6/s7, s7/s8, s8/s9} {
+    \draw[arrow] (\i.south) -- (\j.north);
+  }
+
+  % Flecha de retorno iterativo Paso 8 -> Paso 5
+  \draw[arrow, color=alertred, line width=1.15pt, dashed]
+    (s8.east) -- ++(0.95, 0) coordinate (retBottom)
+    |- (s5.east);
+  \coordinate (retTop) at (retBottom |- s5.east);
+  \coordinate (retMid) at ($(retBottom)!0.5!(retTop)$);
+  \node[font=\scriptsize\bfseries, text=alertred, rotate=90, anchor=south] at ($(retMid)+(0.42, 0)$) {Nuevos escenarios (volver al Paso 5)};
+
+  % Barras de subfases (izquierda cercana)
+  \draw[line width=2pt, color=primary] ($(s1.north west)+(-0.35,0)$) -- ($(s3.south west)+(-0.35,0)$);
+  \coordinate (sub1Mid) at ($(s1.north west)!0.5!(s3.south west)$);
+  \node[subLabel, text=primary, rotate=90] at ($(sub1Mid)+(-0.72,0)$) {Presentación};
+
+  \draw[line width=2pt, color=secondary] ($(s4.north west)+(-0.35,0)$) -- ($(s6.south west)+(-0.35,0)$);
+  \coordinate (sub2Mid) at ($(s4.north west)!0.5!(s6.south west)$);
+  \node[subLabel, text=secondary, rotate=90] at ($(sub2Mid)+(-0.72,0)$) {Inv.\ y Análisis};
+
+  \draw[line width=2pt, color=accent] ($(s7.north west)+(-0.35,0)$) -- ($(s8.south west)+(-0.35,0)$);
+  \coordinate (sub3Mid) at ($(s7.north west)!0.5!(s8.south west)$);
+  \node[subLabel, text=accent, rotate=90] at ($(sub3Mid)+(-0.72,0)$) {Testing};
+
+  \draw[line width=2pt, color=alertgreen] ($(s9.north west)+(-0.35,0)$) -- ($(s9.south west)+(-0.35,0)$);
+  \coordinate (sub4Mid) at ($(s9.north west)!0.5!(s9.south west)$);
+  \node[subLabel, text=alertgreen, rotate=90] at ($(sub4Mid)+(-0.72,0)$) {Report};
+
+  % Barras de Fases I y II (izquierda externa)
+  \draw[line width=2.4pt, color=primary!85!black] ($(s1.north west)+(-1.25,0)$) -- ($(s6.south west)+(-1.25,0)$);
+  \coordinate (f1Mid) at ($(s1.north west)!0.5!(s6.south west)$);
+  \node[phaseLabel, text=primary!85!black, rotate=90] at ($(f1Mid)+(-1.68,0)$) {FASE I (Grupos pequeños, informal)};
+
+  \draw[line width=2.4pt, color=accent!85!black] ($(s7.north west)+(-1.25,0)$) -- ($(s9.south west)+(-1.25,0)$);
+  \coordinate (f2Mid) at ($(s7.north west)!0.5!(s9.south west)$);
+  \node[phaseLabel, text=accent!85!black, rotate=90] at ($(f2Mid)+(-1.68,0)$) {FASE II (Stakeholders)};
 \end{tikzpicture}
-\caption{Secuencia de los nueve pasos formales de una evaluación ATAM.}
+\caption{Fases, subfases, nueve pasos secuenciales y bucle iterativo del método ATAM.}
 \label{fig:atam-pasos}
 \end{figure}
 
-\begin{definicion}{Desglose Operacional de los 9 Pasos de ATAM}
-\begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Paso 1: Presentación de ATAM:} El equipo evaluador explica la metodología, los objetivos, la agenda (típicamente 2 a 3 días de duración) y las reglas de discusión a los clientes y técnicos.
-  \item \textbf{Paso 2: Presentación de Objetivos de Negocio:} El cliente o gestor describe la misión comercial, el contexto del problema, las restricciones funcionales y los deseos de calidad primordiales.
-  \item \textbf{Paso 3: Presentación de la Arquitectura:} El arquitecto expone la solución técnica visualmente mediante vistas arquitectónicas, detallando restricciones hardware, middleware y estilos elegidos.
-  \item \textbf{Paso 4: Identificar Aproximaciones Arquitectónicas:} Se identifican los patrones y estilos adoptados (e.g., capas, colas de mensajes). Se exige analizar \textbf{al menos dos aproximaciones candidatas} para cada deseo de calidad clave.
-  \item \textbf{Paso 5: Construir el Utility Tree:} Se descomponen los atributos en sub-atributos y escenarios concretos cuantificables, clasificándolos en la matriz de prioridades $(H, M, L)^2$.
-  \item \textbf{Paso 6: Analizar Aproximaciones Arquitectónicas:} Se somete la arquitectura al estímulo de cada escenario prioritario, registrando formalmente los \textbf{Riesgos}, \textbf{No-Riesgos}, \textbf{Puntos Sensibles} y \textbf{Trade-offs}.
-  \item \textbf{Paso 7: Brainstorming y Priorización de Escenarios:} Se reúne al grupo ampliado de stakeholders. Se generan nuevos escenarios de uso y mediante un sistema de votación ponderada se eligen los escenarios más representativos.
-  \item \textbf{Paso 8: Volver a Analizar Aproximaciones:} Se contrastan los escenarios más votados en el Paso 7 contra la arquitectura para corroborar si descubren riesgos no detectados en la Fase I.
-  \item \textbf{Paso 9: Presentación de Resultados:} El equipo evaluador entrega el informe ejecutivo documentando todos los hallazgos, el árbol de utilidad final y la propuesta de cambios arquitectónicos necesarios.
-\end{enumerate}
-\end{definicion}
+\subsection{Desarrollo Detallado de los Nueve Pasos de ATAM}
 
-% ==============================================================================
-% SECCIÓN 6: OTROS MÉTODOS DE EVALUACIÓN
-% ==============================================================================
-\section{Otros Métodos de Evaluación Arquitectónica}
-\label{sec:otros-metodos}
-
-Aunque ATAM es el método más extendido, existen otros marcos metodológicos diseñados para contextos específicos:
+\subsubsection{Subfase de Presentación (Fase I: Pasos 1 a 3)}
 
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{SAAM (\emph{Software Architecture Analysis Method}):} Fue el antecesor directo de ATAM desarrollado por Kazman et al. en 1994. Se enfocaba casi con exclusividad en la evaluación de la **Modificabilidad** y el coste de cambio.
-  \item \textbf{ARID (\emph{Active Reviews for Intermediate Designs}):} Diseñado para evaluar diseños parciales o subsistemas intermedios antes de completar la arquitectura global, combinando técnicas de revisión activa con escenarios de calidad.
-  \item \textbf{CBAM (\emph{Cost Benefit Analysis Method}):} Desarrollado por el SEI como extensión económica de ATAM. Modela matemáticamente el **Retorno de la Inversión (ROI)** de cada estrategia arquitectónica, ayudando a los directivos a decidir qué tácticas de calidad implementar en función de su coste en euros y su beneficio comercial derivado.
-  \item \textbf{SARA (\emph{Software Architecture Review and Assessment}):} Marco neutral que estandariza las directrices para la revisión de arquitecturas en consorcios industriales.
+  \item \textbf{Paso 1 -- Presentación de ATAM:} El equipo evaluador explica la metodología al cliente, que puede plantear todas las dudas necesarias sobre el proceso. Se detallan explícitamente las fases, los artefactos esperados, la duración total ($2\text{--}3\text{ días}$) y se identifican los \emph{stakeholders} que participarán junto con sus roles exactos (Tabla~\ref{tab:roles-atam}).
+  \item \textbf{Paso 2 -- Presentación de los Objetivos de Negocio:} El cliente o director de producto describe el contexto comercial del sistema, sus requisitos funcionales de alto nivel y sus requisitos de calidad primordiales. Debe expresar deseos de calidad razonables e indicar \textbf{a qué partes concretas del sistema afectan}. \emph{Ejemplo real:} «Es necesario aumentar la seguridad en el cifrado de los usuarios que acceden a la base de datos MySQL, manteniendo a la vez el rendimiento medio en el acceso».
+  \item \textbf{Paso 3 -- Presentación de la Arquitectura:} El arquitecto jefe presenta visualmente la arquitectura existente o propuesta (empleando vistas de módulos y \textbf{diagramas C\&C} —\emph{Component-and-Connector}, que muestran los componentes activos en ejecución y los canales por los que se comunican—). Debe describir: (1) las partes funcionales principales, (2) las restricciones técnicas de hardware, software y \textbf{\emph{middleware}} (software intermedio que conecta aplicaciones con redes, bases de datos o colas), (3) \textbf{otros sistemas externos con los que interactúa}, y (4) los estilos arquitectónicos ya utilizados para soportar los atributos de calidad.
+\end{itemize}
+
+\subsubsection{Subfase de Investigación y Análisis (Fase I: Pasos 4 a 6)}
+
+\paragraph{Paso 4 -- Identificar Aproximaciones Arquitectónicas.}
+El equipo localiza las partes de la arquitectura susceptibles de ser medidas con atributos de calidad y propone aproximaciones arquitectónicas concretas basadas en el diseño del Paso~3. Una regla práctica fundamental de este paso es que \textbf{deben existir al menos dos aproximaciones arquitectónicas candidatas para un mismo deseo de calidad}, de modo que sea posible comparar objetivamente sus consecuencias.
+
+\begin{ejemplo}{Alternativas Arquitectónicas Reales en el Paso 4}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Deseo de Seguridad (Encriptación sobre la \emph{DataAccess Layer}):}
+  \begin{itemize}
+    \item \emph{Alternativa A (descartada):} Insertar un componente genérico \texttt{«component» Crypto} que invoca directamente a \texttt{MySQL}, sin encapsular la gestión de claves ni el algoritmo intercambiable.
+    \item \emph{Alternativa B (preferida):} Diseñar un elemento especializado \texttt{«Security Element» EncryptionManagement} (con atributos \texttt{-key}, \texttt{-algorithm} y método \texttt{+performAlgorithm()}) desacoplado frente a \texttt{MySQL}, lo que facilita cambiar de algoritmo o rotar claves.
+  \end{itemize}
+  \item \textbf{Deseo de Interoperabilidad y Modificabilidad (Componente de Pago desde \texttt{OrderManager}):}
+  \begin{itemize}
+    \item \emph{Alternativa A (descartada):} Conectar el mediador \texttt{OrderManager} a una librería envoltorio intermedia \texttt{Redsys-easy} que a su vez invoca a \texttt{TPV Virtual Redsys}, introduciendo una dependencia extra y mayor fragilidad de mantenimiento.
+    \item \emph{Alternativa B (preferida):} Integrar \texttt{OrderManager} directamente contra \texttt{TPV Virtual Stripe} con un contrato de API moderno y menor sobrecarga estructural.
+  \end{itemize}
+\end{enumerate}
+\end{ejemplo}
+
+\paragraph{Paso 5 -- Construir el \emph{Utility Tree}.}
+Se seleccionan los atributos de calidad prioritarios, se redactan los escenarios concretos en cada fila numerándolos de forma inequívoca (\texttt{SC1, SC2, SC3...}) y se les asigna su pareja $(\text{Importancia}, \text{Dificultad}) \in \{H, M, L\}^2$ (negocio valora la primera letra; arquitectura valora la segunda).
+
+\begin{ejemplo}{Casos Reales de \emph{Utility Tree} en el Paso 5}
+\textbf{Caso 1 -- Procesamiento de eventos en tiempo real (\emph{Reliability / Events}):} Se compararon cuatro plataformas de \emph{streaming} midiendo su capacidad de transmisión de datos por segundo:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{ESC 4.1 (M, M)} -- \textbf{Apache Flink:} intercambia entre $375\text{ KB/s}$ y $385\text{ KB/s}$ (descartado).
+  \item \texttt{ESC 4.2 (M, M)} -- \textbf{Apache Storm:} intercambia entre $387\text{ KB/s}$ y $390\text{ KB/s}$ (descartado).
+  \item \texttt{ESC 4.3 (H, H)} -- \textbf{Apache Samza:} intercambia alrededor de $400\,000\text{ Kb/s}$ ($\approx 50\,000\text{ KB/s}$, priorizado como crítico y seleccionado).
+  \item \texttt{ESC 4.4 (M, M)} -- \textbf{Apache Spark:} no excede los $200\text{ Kb/s}$ en esa configuración de prueba (descartado).
+\end{itemize}
+\emph{Nota de rigor profesional:} Al redactar un \emph{Utility Tree} en la industria conviene mantener \textbf{unidades homogéneas} en todos los escenarios (no mezclar $\text{KB/s}$ —kilobytes— con $\text{Kb/s}$ —kilobits—) y clasificar la tasa de transferencia bajo \emph{Performance / Throughput} en lugar de \emph{Reliability}.
+
+\textbf{Caso 2 -- Cifrado de datos (\emph{Security / Encriptador}):}
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{S1 (H, L):} Cifrado \textbf{AES-128} en condiciones normales (clave de $128\text{ bits}$, $10$ rondas).
+  \item \texttt{S2 (H, M):} Cifrado \textbf{AES-192} en condiciones normales (clave de $192\text{ bits}$, $12$ rondas).
+  \item \texttt{S3 (H, H):} Cifrado \textbf{AES-256} en condiciones normales (clave de $256\text{ bits}$, $14$ rondas).
+\end{itemize}
+\end{ejemplo}
+
+\paragraph{Paso 6 -- Analizar Aproximaciones Arquitectónicas.}
+Es el corazón analítico de ATAM. El equipo mapea los elementos arquitectónicos correspondientes a los escenarios más prioritarios —presentando \textbf{arquitecturas alternativas parciales} (no hace falta redibujar el sistema entero, solo el fragmento afectado por el QA estudiado)— y documenta formalmente los cuatro hallazgos:
+
+\begin{ejemplo}{Hallazgos Reales Documentados en el Paso 6}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Riesgo (ejemplo clásico SEI):} «Las reglas para escribir los módulos de lógica de negocio en la segunda capa del estilo de 3 capas (\emph{3-tier}) no están claramente articuladas. Esto podría provocar duplicación de funcionalidad, comprometiendo la modificabilidad de la tercera capa».
+  \item \textbf{Riesgo (ejemplo práctico \texttt{S2: AES-192}):} Aunque AES-192 emplea $12$ rondas y $6{,}2 \times 10^{57}$ combinaciones posibles de clave, se documenta que un ataque biclave (\emph{biclique}) tendría una complejidad teórica estimada de $2^{189{,}7}$ y que su seguridad práctica depende de una implementación libre de defectos (como fugas por canales laterales).
+  \item \textbf{No-Riesgo (ejemplo clásico SEI):} «Asumiendo una tasa de llegada de mensajes de $1$ por segundo, un tiempo de procesamiento inferior a $30\text{ ms}$ y la existencia de un proceso competidor de mayor prioridad, un plazo límite (\emph{deadline}) de $1\text{ segundo}$ \textbf{parece razonable}». \emph{(Obsérvese el matiz técnico: el proceso de mayor prioridad representa una interferencia que compite por la CPU, y el veredicto expresa razonabilidad ingenieril bajo hipótesis explícitas, no certeza matemática absoluta)}.
+  \item \textbf{Punto de Sensibilidad 1:} «Situar el módulo de seguridad entre la capa cliente y la de lógica de negocio puede comprometer todo el sistema» (si ese punto central se satura o falla, bloquea todas las peticiones).
+  \item \textbf{Punto de Sensibilidad 2:} «Debido a la falta de fiabilidad del \emph{message broker}, es posible que el rendimiento se vea comprometido a partir de $1\,000\text{ mensajes por segundo}$».
+  \item \textbf{Punto de Sensibilidad 3 (ejemplo práctico \texttt{S4: PCloud}):} Aunque PCloud ofrece cifrado propio y cumplimiento del RGPD europeo, pueden producirse fallos y cuellos de botella en los enlaces de las bases de datos bajo alto tráfico, lo que podría provocar la caída del sistema.
+\end{itemize}
+\end{ejemplo}
+
+\begin{tradeoff}{Compromisos Clásicos y Tripartitos Detectados en el Paso 6}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Compromiso bipartito/tripartito en vídeo cifrado (\emph{Security vs.\ Performance vs.\ Cost}):} «Si incrementamos los bits de clave criptográfica (\emph{Security}) para codificar imágenes de vídeo, se reducen las prestaciones del sistema (\emph{Performance}) o bien se incrementa el coste del hardware necesario (\emph{Cost})».
+  \item \textbf{Compromiso tripartito real en almacenamiento en la nube (\texttt{OneDrive}):} Mantener una copia de seguridad en OneDrive ante posibles fallos de las bases de datos mejora la \textbf{Fiabilidad (\emph{Reliability})}; sin embargo, exige confiar en las garantías de privacidad de un proveedor externo (\textbf{\emph{Security}}) y, si la conexión a Internet resulta inestable, pueden producirse interrupciones en la transmisión de datos que degraden la operación del sistema (\textbf{\emph{Performance}}).
+\end{itemize}
+\end{tradeoff}
+
+\subsubsection{Subfases de Testing y Reporting (Fase II: Pasos 7 a 9)}
+
+\paragraph{Paso 7 -- Selección, \emph{Brainstorming} y Priorización de Escenarios.}
+En este paso se unen las perspectivas de la metodología oficial del SEI y su aplicación práctica en proyectos académicos y empresariales:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Enfoque SEI ortodoxo:} Se incorpora al grupo ampliado de \emph{stakeholders} para realizar una tormenta de ideas (\emph{brainstorming}) que aporte nuevos escenarios de uso, crecimiento futuro y casos límite exploratorios. A continuación, cada participante dispone de un cupo de votos (habitualmente $0{,}3 \times N_{\text{escenarios}}$) para priorizar democráticamente los más críticos.
+  \item \textbf{Mecánica práctica de selección:} A partir de los resultados del Paso~6, el equipo ATAM discute los escenarios candidatos y marca visualmente \textcolor{alertgreen}{\textbf{en verde los escenarios elegidos}} y \textcolor{alertred}{\textbf{en rojo los descartados}}. Pueden seleccionarse uno o varios escenarios por cada QA y parte del sistema; si no existe consenso se recurre a votación, listando y justificando al final cada elección.
+\end{itemize}
+
+\begin{ejemplo}{Justificación de Selección en el Paso 7 (\texttt{TimeScaleDB})}
+\textbf{Performance -- Bases de datos alternativas:} Se selecciona el escenario \texttt{S2} (\textbf{TimeScaleDB}, base de datos optimizada para series temporales sobre PostgreSQL) frente a otras alternativas evaluadas porque soporta consultas (\emph{queries}) de alta densidad, ofrece una latencia simétrica óptima en tiempo y uso de recursos, y alcanza la mayor tasa de ingesta de consultas por segundo entre todas las opciones analizadas.
+\end{ejemplo}
+
+\paragraph{Paso 8 -- Volver a Analizar Aproximaciones Arquitectónicas.}
+Los escenarios mejor votados o recién descubiertos durante el Paso~7 se someten al mismo escrutinio técnico del Paso~6 contra la arquitectura. Como destaca la flecha discontinua de la Figura~\ref{fig:atam-pasos}, \textbf{si aparecen nuevos escenarios relevantes que no se habían tenido en cuenta inicialmente, el proceso retorna iterativamente al Paso~5} para incorporarlos al \emph{Utility Tree}, priorizarlos y reevaluar las aproximaciones afectadas.
+
+\paragraph{Paso 9 -- Presentación de Resultados (\emph{Reporting}).}
+Finalmente, el equipo ATAM consolida y entrega toda la documentación generada a lo largo de los nueve pasos:
+\begin{enumerate}[leftmargin=1.5em]
+  \item El catálogo final de escenarios y el \emph{Utility Tree} priorizado.
+  \item El registro completo de Riesgos, No-Riesgos, Puntos de Sensibilidad y \emph{Trade-offs}, agrupando los riesgos recurrentes en \textbf{Temas de Riesgo (\emph{Risk Themes})} que conectan las debilidades técnicas directamente con el impacto de negocio.
+  \item La documentación formal de las decisiones tomadas en \textbf{ADRs} (\emph{Architecture Decision Records}, documentos breves que registran contexto, decisión y consecuencias).
+  \item \textbf{Entregable visual clave:} Describir y explicar la \textbf{nueva arquitectura software modificada respecto a la del Paso~3}, señalando con total claridad —por ejemplo, mediante un código de colores diferenciado— los elementos \textcolor{alertgreen}{\textbf{añadidos}}, \textcolor{alertred}{\textbf{eliminados}} y \textcolor{accent}{\textbf{modificados}} que alteran la estructura original del diseño.
+\end{enumerate}
+
+\subsection{Validación Continua en Producción: Más Allá de ATAM}
+
+ATAM evita errores catastróficos antes de programar, pero una arquitectura viva evoluciona cada semana. Los equipos de ingeniería modernos complementan ATAM con tres prácticas continuas:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\emph{Architectural Fitness Functions} en CI/CD:} Pruebas automatizadas integradas en el conducto de integración y despliegue continuo que verifican objetivamente invariantes de calidad en cada \emph{commit} (por ejemplo, comprobar con \texttt{ArchUnit} que la capa de dominio nunca importe clases de infraestructura, o verificar que el tiempo de respuesta $p95$ no haya crecido más de un $10\%$).
+  \item \textbf{Pruebas empíricas de rendimiento (con herramientas como \texttt{k6}, \texttt{JMeter} o \texttt{Gatling}):}
+  \begin{itemize}
+    \item \emph{Load Testing} (carga): valida el comportamiento bajo el tráfico normal esperado.
+    \item \emph{Stress Testing} (estrés): incrementa la carga progresivamente hasta hallar el punto de ruptura.
+    \item \emph{Spike Testing} (picos): simula avalanchas súbitas (como la apertura de un Black Friday).
+    \item \emph{Soak / Endurance Testing} (resistencia): mantiene carga constante durante horas para detectar fugas de memoria o saturación lenta de conexiones.
+  \end{itemize}
+  \item \textbf{\emph{Chaos Engineering} (Ingeniería del Caos):} Inyección controlada de fallos reales (apagar un nodo, introducir $300\text{ ms}$ de latencia en red o desconectar una réplica, al estilo de \emph{Chaos Monkey} de Netflix) para comprobar empíricamente que los escenarios de disponibilidad se cumplen de verdad y no solo en el papel.
 \end{itemize}
 
 % ==============================================================================
-% SECCIÓN 7: EJERCICIOS RESUELTOS Y CASOS PRÁCTICOS DE EXAMEN
+% SECCIÓN 8: EJERCICIOS RESUELTOS Y CASOS PRÁCTICOS DE EXAMEN
 % ==============================================================================
 \section{Ejercicios Resueltos y Casos Prácticos de Examen}
 \label{sec:ejercicios-tema4}
 
-\begin{ejercicioresuelto}{Construcción Completa de un Utility Tree para E-Commerce de Alta Demanda}
+\begin{ejercicioresuelto}{Construcción de un Utility Tree para E-Commerce de Alta Demanda}
 \textbf{Enunciado:}\\
-Una plataforma de comercio electrónico debe rediseñarse para soportar la campaña de rebajas del Black Friday. Los directores de negocio exigen:
-\begin{enumerate}
+Una plataforma de comercio electrónico debe rediseñarse para soportar la campaña de Black Friday. Los directores de negocio exigen:
+\begin{enumerate}[leftmargin=1.5em]
   \item Soportar picos masivos de navegación sin que la web se caiga.
-  \item Garantizar que las transacciones de cobro no superen nunca los $2\text{ segundos}$.
-  \item Proteger los números de tarjeta de crédito según la normativa PCI-DSS.
+  \item Garantizar que las transacciones de cobro no superen los $2\text{ segundos}$.
+  \item Proteger los números de tarjeta de crédito según la normativa \textbf{PCI-DSS} (\emph{Payment Card Industry Data Security Standard}, estándar de seguridad obligatorio para datos de tarjetas bancarias).
   \item Permitir cambiar de proveedor de envíos en menos de dos días de trabajo.
 \end{enumerate}
-Construya el Árbol de Utilidad (\emph{Utility Tree}) formal, desglosando atributos, sub-atributos, identificadores de escenario, partes afectadas del sistema y la matriz de prioridad $(Importancia, Dificultad)$.
+Construya el Árbol de Utilidad tabular desglosando atributos, sub-atributos, partes afectadas del sistema, prioridad $(\text{Importancia}, \text{Dificultad})$ y escenarios concretos medibles.
 
 \vspace{0.5em}
-\textbf{Solución Razonada:}
+\textbf{Solución Razonada:}\\
+Antes de leer la tabla conviene aclarar tres términos técnicos usados en los escenarios: el \textbf{API Gateway} es la puerta de entrada única que recibe y enruta todas las peticiones hacia los servicios internos; los \textbf{errores HTTP 500} indican fallos internos inesperados del servidor; y un \textbf{KMS} (\emph{Key Management Service}) es un servicio especializado que genera, almacena y rota automáticamente las claves de cifrado.
 
-\vspace{0.5em}
+\vspace{0.4em}
 \begin{center}
-\small
-\begin{tabularx}{\linewidth}{l p{2.8cm} p{2.8cm} c X}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{p{1.9cm} p{2.0cm} p{2.1cm} c >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Atributo} & \textbf{Sub-atributo} & \textbf{Parte Afectada} & \textbf{Prioridad} & \textbf{Escenario Concreto} \\
+\textbf{Atributo} & \textbf{Sub-atributo} & \textbf{Parte afectada} & \textbf{Prio.} & \textbf{Escenario Concreto Verificable} \\
 \midrule
-\textbf{Disponibilidad} & Tolerancia a fallos & Cluster Web / API & \textbf{(H, H)} & \textbf{SC-01:} Si un nodo del API Gateway cae bajo carga de $50.000\text{ req/s}$, el balanceador redirige el tráfico al resto de nodos en $<1\text{ s}$ sin errores 500. \\
+\textbf{Disponib.} & Tolerancia a fallos & Clúster Web / API Gateway & \textbf{(H, H)} & \textbf{SC-01:} Si cae un nodo del API Gateway bajo carga de $50\,000\text{ req/s}$, el balanceador redirige el tráfico al resto de nodos en $< 1\text{ s}$ con $0\%$ de errores HTTP 500. \\
 \addlinespace
-\textbf{Rendimiento} & Latencia de transacción & Servicio de Pagos & \textbf{(H, M)} & \textbf{SC-02:} Cuando $5.000$ usuarios completan el pago simultáneamente, el $95\%$ de las transacciones finalizan en $<2\text{ s}$. \\
+\textbf{Rendimiento} & Latencia de cobro & Servicio de Pagos & \textbf{(H, M)} & \textbf{SC-02:} Cuando $5\,000$ usuarios completan el pago simultáneamente en operación normal, el percentil $p95$ finaliza en $< 2\text{ s}$. \\
 \addlinespace
-\textbf{Seguridad} & Confidencialidad & Base de Datos & \textbf{(H, M)} & \textbf{SC-03:} Los datos de tarjetas se cifran en reposo con AES-256 (claves rotadas por KMS); un volcado no autorizado del disco no revela información legible. \\
+\textbf{Seguridad} & Confidenc. (PCI-DSS) & Base de Datos & \textbf{(H, M)} & \textbf{SC-03:} Los datos de tarjetas se cifran en reposo con AES-256 y rotación de claves por KMS cada $90\text{ días}$; un volcado ilícito del disco expone $0\text{ bytes}$ legibles y la sobrecarga de escritura es $< 5\text{ ms}$. \\
 \addlinespace
-\textbf{Modificabilidad} & Acoplamiento & Módulo Logística & \textbf{(M, L)} & \textbf{SC-04:} Reemplazar el adaptador de SEUR por DHL en tiempo de diseño exige modificar únicamente una clase adaptadora en $<16\text{ horas-persona}$. \\
+\textbf{Modificab.} & Bajo acoplamiento & Módulo Logística & \textbf{(M, L)} & \textbf{SC-04:} Sustituir en tiempo de diseño el adaptador de SEUR por DHL exige modificar únicamente una clase adaptadora sin efectos colaterales en $< 16\text{ horas-persona}$. \\
 \bottomrule
 \end{tabularx}
 \end{center}
+\vspace{0.3em}
+\emph{Nota metodológica:} Por claridad didáctica se muestra aquí un escenario representativo por atributo; en una evaluación real (como indica la regla de cobertura del tema) deben redactarse \textbf{al menos 3 o 4 escenarios por cada atributo y parte afectada}.
 \end{ejercicioresuelto}
 
-\begin{ejercicioresuelto}{Análisis ATAM: Identificación de Riesgos, Puntos Sensibles y Trade-offs}
+\begin{ejercicioresuelto}{Análisis ATAM: Riesgos, No-Riesgos, Puntos Sensibles y Trade-offs}
 \textbf{Enunciado:}\\
-El equipo de arquitectura del e-commerce presenta la siguiente propuesta técnica:
+El equipo de arquitectura del comercio electrónico presenta la siguiente propuesta:
 \begin{quote}
-\emph{<<Para garantizar que los pagos respondan en menos de 2 segundos, se configurará una caché distribuida en memoria (Redis) que almacenará el estado de las transacciones en vuelo sin persistir inmediatamente en el disco de la base de datos relacional PostgreSQL. Para máxima seguridad, cada transacción se firmará con una clave asimétrica RSA de 4096 bits>>}.
+«Para garantizar que los pagos respondan en menos de $2\text{ segundos}$, se configurará una caché distribuida en memoria (\textbf{Redis}, almacén de datos ultrarrápido residente en RAM) que guardará el estado de las transacciones en vuelo sin persistir inmediatamente en el disco de la base de datos relacional PostgreSQL. Para máxima seguridad, cada transacción se firmará con una clave asimétrica \textbf{RSA-4096} (algoritmo criptográfico de clave pública de $4\,096\text{ bits}$). La consulta del catálogo de productos leerá de una réplica dedicada de solo lectura con caché HTTP de $60\text{ segundos}$».
 \end{quote}
-Como evaluador técnico ATAM, identifique de forma justificada los riesgos, puntos sensibles y trade-offs de esta propuesta.
+Como evaluador técnico ATAM, identifique riesgos, no-riesgos, puntos sensibles, \emph{trade-offs} y proponga tácticas de mitigación.
 
 \vspace{0.5em}
 \textbf{Solución Razonada:}
-
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Riesgo (\emph{Risk}):}\\
-  Almacenar transacciones en vuelo únicamente en la caché en memoria de Redis sin escritura síncrona en PostgreSQL supone un **riesgo crítico de disponibilidad e integridad**: ante un fallo eléctrico repentino o reinicio del contenedor Redis, se perderán compras de clientes ya cobradas en el banco, violando la consistencia transaccional.
-  \item \textbf{Punto de Sensibilidad (\emph{Sensitivity Point}):}\\
-  El tiempo de cálculo de la firma digital RSA de 4096 bits es un **punto de sensibilidad clave para el rendimiento global**: si el volumen de peticiones supera los 500 pagos/s, la sobrecarga criptográfica de CPU colapsará el servicio, degradando la latencia mucho más allá de los 2 segundos requeridos.
-  \item \textbf{Compromiso (\emph{Trade-off}):}\\
-  \textbf{Seguridad vs.\ Rendimiento vs.\ Coste:} Aumentar el tamaño de clave RSA a 4096 bits maximiza la seguridad frente a ataques criptográficos (\emph{Security}), pero degrada de manera severa el tiempo de respuesta (\emph{Performance}) o bien obliga a comprar hardware de aceleración criptográfica HSM con altísimo coste financiero (\emph{Cost}).
+  \item \textbf{Riesgo (\emph{Risk}):} Almacenar transacciones financieras en vuelo únicamente en la memoria volátil de Redis sin escritura síncrona en PostgreSQL supone un \textbf{riesgo crítico de integridad y disponibilidad}: ante un corte eléctrico o reinicio del nodo Redis se pierden pedidos ya cobrados en el banco, rompiendo la consistencia transaccional.
+  \item \textbf{No-Riesgo (\emph{Non-Risk}):} Asumiendo que el catálogo cambia con baja frecuencia y tolera una desactualización de $60\text{ segundos}$, servir las lecturas desde una réplica dedicada con caché HTTP garantiza razonablemente el cumplimiento del rendimiento de navegación sin sobrecargar la base de datos primaria.
+  \item \textbf{Punto de Sensibilidad (\emph{Sensitivity Point}):} El coste computacional de firmar cada transacción con RSA-4096 es un \textbf{punto de sensibilidad crítico para el rendimiento}: a partir de unos pocos cientos de pagos por segundo, la saturación de CPU dispara la latencia muy por encima de los $2\text{ segundos}$ exigidos.
+  \item \textbf{Compromiso (\emph{Trade-off}):} \textbf{Seguridad vs.\ Rendimiento vs.\ Coste.} Elevar el cifrado/firma asimétrica a RSA-4096 refuerza la seguridad criptográfica (\emph{Security}), pero degrada severamente el tiempo de respuesta (\emph{Performance}) o obliga a adquirir módulos hardware de aceleración criptográfica \textbf{HSM} (\emph{Hardware Security Module}, dispositivos físicos dedicados a custodiar claves y acelerar operaciones criptográficas) con un elevado impacto económico (\emph{Cost}).
+  \item \textbf{Mitigación mediante tácticas:} Persistir el pago de forma síncrona en PostgreSQL usando un patrón transaccional seguro (y reservar Redis solo para sesiones o lecturas no críticas), y sustituir RSA-4096 por \textbf{TLS 1.3} en tránsito junto con firmas de curva elíptica (\texttt{ECDSA}/\texttt{Ed25519}) o cifrado simétrico \texttt{AES-256-GCM}, mucho más rápidos con seguridad equivalente.
+\end{enumerate}
+\end{ejercicioresuelto}
+
+\begin{ejercicioresuelto}{Cálculo Cuantitativo de Disponibilidad, Error Budget y Tail Latency}
+\textbf{Enunciado:}\\
+Un servicio de reservas se compone de un balanceador de carga ($A_{\text{LB}} = 99{,}99\%$) conectado en serie con un clúster de \textbf{dos} servidores de aplicación idénticos en paralelo (cada uno con $A_{\text{app}} = 99\%$), que a su vez dependen en serie de una base de datos gestionada ($A_{\text{BD}} = 99{,}95\%$).
+\begin{enumerate}[leftmargin=1.5em]
+  \item Calcule la disponibilidad global del sistema y determine si cumple un SLO de tres nueves ($99{,}9\%$).
+  \item Si cada petición del usuario realiza además un \emph{fan-out} en paralelo a $8$ microservicios internos independientes y cada uno cumple su objetivo $p99$, ¿qué porcentaje aproximado de peticiones sufrirán al menos una respuesta lenta?
+\end{enumerate}
+
+\vspace{0.5em}
+\textbf{Solución Razonada:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Disponibilidad compuesta:} Primero resolvemos el bloque redundante en paralelo de los dos servidores de aplicación:
+  \[
+  A_{\text{clúster}} = 1 - (1 - 0{,}99)^2 = 1 - 0{,}0001 = 0{,}9999 \; (99{,}99\%).
+  \]
+  A continuación componemos los tres eslabones en serie:
+  \[
+  A_{\text{total}} = A_{\text{LB}} \times A_{\text{clúster}} \times A_{\text{BD}} = 0{,}9999 \times 0{,}9999 \times 0{,}9995 \approx 0{,}99930 \; (99{,}93\%).
+  \]
+  Dado que $99{,}93\% > 99{,}90\%$, \textbf{sí cumple} el SLO de tres nueves (con un presupuesto de error de $43{,}2\text{ min/mes}$ frente a una caída esperada de $\approx 30{,}2\text{ min/mes}$). Sin redundancia en los servidores de aplicación habría caído a $98{,}94\%$, incumpliendo gravemente el SLO.
+  \item \textbf{Impacto de \emph{Tail Latency} en \emph{fan-out}:} La probabilidad de que un microservicio sea lento es $0{,}01$ ($1\%$). Para $8$ llamadas independientes en paralelo:
+  \[
+  P(\text{al menos una lenta}) = 1 - 0{,}99^8 \approx 1 - 0{,}9227 = 0{,}0773 \approx 7{,}7\%.
+  \]
+  Casi el $8\%$ de los usuarios experimentarán latencia de cola, lo que justifica aplicar tácticas como caché local, consolidación de servicios o peticiones especulativas (\emph{hedged requests}).
 \end{enumerate}
 \end{ejercicioresuelto}
 
 % ==============================================================================
-% SECCIÓN 8: RESUMEN EJECUTIVO Y PREGUNTAS DE AUTOEVALUACIÓN
+% SECCIÓN 9: CONCLUSIONES, RESUMEN, AUTOEVALUACIÓN Y LECTURAS ADICIONALES
 % ==============================================================================
-\section{Resumen Ejecutivo y Preguntas de Autoevaluación}
+\section{Conclusiones, Resumen Ejecutivo y Autoevaluación}
 \label{sec:resumen-tema4}
+
+\subsection{Conclusiones Clave del Tema}
+
+A modo de cierre práctico del diseño y evaluación de arquitecturas software conviene retener seis principios operativos:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Los atributos de calidad son imprescindibles para evaluar la bondad de un diseño, comparar alternativas y asegurar que el sistema final satisfaga los requisitos exigidos.
+  \item La \textbf{priorización temprana} en la selección de atributos es decisiva antes de comprometer costes de implementación.
+  \item \textbf{Regla de oro de foco:} Se recomienda \textbf{seleccionar pocos atributos de calidad críticos (entre 2 y 4)}; intentar optimizar diez a la vez diluye el foco y bloquea el diseño.
+  \item La definición rigurosa de \textbf{escenarios concretos y medibles} es la herramienta esencial para evaluar las interacciones del usuario y del entorno con el sistema.
+  \item Los procesos colaborativos de \textbf{\emph{brainstorming}} resultan clave tanto para descubrir y seleccionar escenarios como para consensuar decisiones y resolver \emph{trade-offs}.
+  \item Los QAs tienen un \textbf{impacto estructural directo}: tras la evaluación, la arquitectura final queda modificada con nuevos componentes o con una reorganización de los existentes.
+\end{enumerate}
 
 \begin{tcolorbox}[
   enhanced,
@@ -525,28 +1055,44 @@ Como evaluador técnico ATAM, identifique de forma justificada los riesgos, punt
   coltitle=white
 ]
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Atributos de Calidad (QAs):} Son los requisitos no funcionales que moldean la forma estructural de la arquitectura. Deben expresarse siempre mediante valores cuantitativos verificables.
-  \item \textbf{ISO/IEC 25010:} Estándar internacional que categoriza la calidad del software. La edición 2023 incorpora formalmente la dimensión de \emph{Safety} (seguridad de vidas y entorno).
-  \item \textbf{Escenarios de Calidad (SEI):} Estructurados obligatoriamente en 6 partes: \emph{Fuente, Estímulo, Entorno, Artefacto, Respuesta y Medida de la Respuesta}.
-  \item \textbf{Utility Tree:} Descompone las metas de negocio en escenarios concretos y los prioriza mediante la matriz $(Importancia, Dificultad) \in \{H, M, L\}^2$, centrando el análisis en los cuadrantes $(H, H)$ y $(H, M)$.
-  \item \textbf{Método ATAM:} Método de evaluación por excelencia. Sus cuatro hallazgos cardinales son: \textbf{Riesgos}, \textbf{No-Riesgos}, \textbf{Puntos de Sensibilidad} y \textbf{Compromisos (\emph{Trade-offs})}.
-  \item \textbf{Fases de ATAM:} Fase I (pasos 1-6 con equipo técnico reducido) y Fase II (pasos 7-9 con grupo ampliado de stakeholders para votación y generación de reporte final).
+  \item \textbf{Atributos de Calidad (QAs):} Requisitos no funcionales que reflejan objetivos de negocio y necesidades de los \emph{stakeholders}, moldeando la arquitectura. Deben expresarse siempre con valores numéricos o rangos verificables.
+  \item \textbf{ISO/IEC 25010 (2011 $\to$ 2023):} Estándar de 9 características en 2023 que incorpora \textbf{\emph{Safety}} (proteger personas y entorno frente a fallos del sistema) y renombra \emph{Usability} a \emph{Interaction Capability} y \emph{Portability} a \emph{Flexibility}.
+  \item \textbf{Escenarios de Calidad (SEI):} Constan obligatoriamente de 6 partes: \emph{1. Fuente, 2. Estímulo, 3. Entorno, 4. Artefacto, 5. Respuesta y 6. Medida de la Respuesta}. Se recomienda escribir al menos 3--4 escenarios por QA y parte afectada.
+  \item \textbf{Utility Tree:} Descompone la utilidad global en escenarios priorizados en la matriz completa $(\text{Importancia}, \text{Dificultad}) \in \{H, M, L\}^2$, concentrando el análisis en $(H, H)$ y $(H, M)$.
+  \item \textbf{Métodos y ATAM:} Junto a SAAM, ARID, SARA, CBAM, SBAR y PASA, \textbf{ATAM} destaca por descubrir \textbf{Riesgos}, \textbf{No-Riesgos}, \textbf{Puntos de Sensibilidad} y \textbf{Trade-offs} a través de 2 fases, 4 subfases y 9 pasos (con retorno iterativo del Paso~8 al Paso~5 y entrega de la arquitectura modificada en el Paso~9).
+  \item \textbf{Ingeniería en Producción:} Los escenarios tempranos se validan continuamente mediante SLI/SLO/SLA, percentiles $p95/p99$, cálculo de disponibilidad, \emph{Fitness Functions}, pruebas de carga y \emph{Chaos Engineering}.
 \end{itemize}
 \end{tcolorbox}
 
 \subsection{Batería de Preguntas de Autoevaluación}
 
 \begin{enumerate}[leftmargin=1.8em]
-  \item \textbf{¿Por qué un Requisito No Funcional puede aplicarse múltiples veces en el diseño mientras que un Requisito Funcional solo se utiliza una vez?} \\
-  \emph{Respuesta orientativa:} Un requisito funcional describe una operación específica que se confina en un caso de uso y en una clase determinada. En cambio, un atributo de calidad como la seguridad o la latencia afecta transversalmente a la autenticación, a la base de datos, a las comunicaciones y a los logs, debiendo considerarse en cada decisión estructural.
+  \item \textbf{¿Por qué un Requisito No Funcional puede aplicarse múltiples veces en el diseño mientras que un Requisito Funcional solo se utiliza una vez?}\\
+  \emph{Respuesta orientativa:} Un RF describe una operación concreta confinada a un caso de uso o componente específico. En cambio, un RNF como la seguridad o la latencia es transversal y condiciona simultáneamente la autenticación, el acceso a base de datos, las comunicaciones y la infraestructura, debiendo aplicarse en múltiples decisiones estructurales.
 
-  \item \textbf{¿Cuáles son las seis partes canónicas de un Escenario de Calidad según el SEI?} \\
-  \emph{Respuesta orientativa:} 1. Fuente del estímulo; 2. Estímulo; 3. Entorno; 4. Artefacto afectado; 5. Respuesta; 6. Medida cuantitativa de la respuesta.
+  \item \textbf{¿Cuáles son las seis partes canónicas de un Escenario de Calidad según el SEI y qué error suele cometerse al identificar la Fuente?}\\
+  \emph{Respuesta orientativa:} 1. Fuente del estímulo; 2. Estímulo; 3. Entorno; 4. Artefacto afectado; 5. Respuesta; 6. Medida de la respuesta. Un error frecuente consiste en confundir la herramienta o canal (por ejemplo, el navegador web) con la entidad que origina el evento (por ejemplo, los $100$ usuarios).
 
-  \item \textbf{¿Cuál es la diferencia técnica entre un Punto de Sensibilidad y un Trade-off en ATAM?} \\
-  \emph{Respuesta orientativa:} Un punto de sensibilidad es un parámetro o componente en el que un pequeño cambio produce una alteración drástica en **un único** atributo de calidad. Un trade-off es una decisión arquitectónica que afecta simultáneamente a **dos o más atributos contrapuestos**, mejorando uno a expensas de empeorar otro.
+  \item \textbf{¿Cuál es la relación formal entre un Punto de Sensibilidad y un \emph{Trade-off} en ATAM?}\\
+  \emph{Respuesta orientativa:} Un punto de sensibilidad es una propiedad arquitectónica donde un pequeño cambio provoca una variación significativa en un atributo de calidad. Un \emph{trade-off} es un caso especial de punto de sensibilidad que afecta simultáneamente a \textbf{dos o más atributos de calidad en direcciones opuestas}, mejorando uno a expensas de empeorar otro.
 
-  \item \textbf{¿Por qué los escenarios clasificados como $(L, L)$ se descartan del análisis profundo en un taller ATAM?} \\
-  \emph{Respuesta orientativa:} Porque representan requisitos de bajo impacto comercial para los stakeholders y de muy baja dificultad técnica para los ingenieros. Dedicar tiempo de evaluación a estos escenarios desperdiciaría recursos que deben consagrarse a mitigar los riesgos $(H, H)$ que pueden hacer fracasar el proyecto.
+  \item \textbf{¿En qué se diferencian \emph{Security} y \emph{Safety} dentro de ISO/IEC 25010:2023?}\\
+  \emph{Respuesta orientativa:} \emph{Security} protege al sistema y sus datos frente a accesos o ataques maliciosos del exterior, mientras que \emph{Safety} protege la vida humana, la salud, las propiedades y el medio ambiente frente a fallos peligrosos del propio sistema.
+
+  \item \textbf{¿Por qué en una arquitectura de microservicios con \emph{fan-out} no basta con vigilar la latencia media?}\\
+  \emph{Respuesta orientativa:} La media oculta los valores extremos de cola (\emph{tail latency}). Si una petición espera a $N$ servicios en paralelo y cada uno tiene un $1\%$ de respuestas lentas ($p99$), la probabilidad de que el usuario sufra al menos una respuesta lenta crece según $1 - 0{,}99^N$ (casi un $10\%$ con solo $10$ servicios).
+
+  \item \textbf{¿Por qué los escenarios clasificados como $(L, L)$ se descartan del análisis profundo en un taller ATAM y qué ocurre si en el Paso~8 aparecen nuevos escenarios relevantes?}\\
+  \emph{Respuesta orientativa:} Los escenarios $(L, L)$ combinan bajo valor de negocio con baja dificultad técnica, por lo que analizarlos desperdiciaría tiempo que debe dedicarse a los cuadrantes $(H, H)$ y $(H, M)$. Si en el Paso~8 emergen escenarios críticos no contemplados antes, ATAM regresa iterativamente al Paso~5 para incorporarlos al \emph{Utility Tree} y reevaluar las aproximaciones afectadas.
 \end{enumerate}
 
+\subsection{Lecturas Adicionales y Referencias}
+
+Para profundizar en los estándares, taxonomías y guías técnicas originales citados a lo largo del capítulo se recomiendan las siguientes referencias:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Catálogo de Atributos de Calidad:} \url{https://en.wikipedia.org/wiki/List_of_system_quality_attributes}
+  \item \textbf{Guía de \emph{QA Trade-offs} (Microsoft Architecture Guide):} \url{http://msdn.microsoft.com/en-us/library/bb402962.aspx}
+  \item \textbf{Informe Técnico Original del Método ATAM (SEI / Carnegie Mellon):} Kazman, R., Klein, M. y Clements, P. (2000), \emph{ATAM: Method for Architecture Evaluation}, \url{https://insights.sei.cmu.edu/documents/629/2000_005_001_13706.pdf}
+  \item \textbf{Estándar ISO/IEC 25010:2011 (Portal ISO 25000):} \url{https://www.iso25000.com/index.php/en/iso25000-standards/iso-25010}
+  \item \textbf{Estándar ISO/IEC 25010:2023 (Catálogo Oficial ISO):} \url{https://www.iso.org/es/contents/data/standard/07/81/78176.html}
+\end{itemize}
